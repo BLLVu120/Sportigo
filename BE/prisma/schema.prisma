@@ -1,0 +1,1562 @@
+generator client {
+  provider        = "prisma-client-js"
+  previewFeatures = ["relationJoins"]
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model Role {
+  id          Int      @id @default(autoincrement())
+  name        String   @unique @db.VarChar(40)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  description String?
+  isActive    Boolean  @default(true)
+  users       User[]
+}
+
+model User {
+  id                              Int                              @id @default(autoincrement())
+  email                           String                           @unique @db.VarChar(255)
+  phone                           String?                          @unique @db.VarChar(20)
+  passwordHash                    String
+  displayName                     String                           @db.VarChar(100)
+  avatarUrl                       String?
+  status                          UserStatus                       @default(ACTIVE)
+  roleId                          Int
+  createdAt                       DateTime                         @default(now())
+  updatedAt                       DateTime                         @updatedAt
+  deletedAt                       DateTime?
+  emailVerifiedAt                 DateTime?
+  auditLogs                       AuditLog[]
+  coach                           Coach?
+  emailVerificationTokens         EmailVerificationToken[]
+  member                          Member?
+  receptionist                    Receptionist?
+  notifications                   Notification[]
+  passwordResetTokens             PasswordResetToken[]
+  emailChangeRequests             EmailChangeRequest[]
+  collectedPayments               Payment[]                        @relation("PaymentCollector")
+  paymentAdjustments              PaymentAdjustment[]
+  refreshTokens                   RefreshToken[]
+  reviewedRefunds                 RefundRequest[]
+  assignedByRequests              RequestAssignment[]              @relation("AssignedBy")
+  assignedRequests                RequestAssignment[]              @relation("AssignedTo")
+  scheduleChanges                 ScheduleChange[]
+  reviewedAvailabilitySubmissions CoachAvailabilitySubmission[]    @relation("AvailabilitySubmissionReviewer")
+  reviewedAvailabilityChanges     CoachAvailabilityChangeRequest[] @relation("AvailabilityChangeReviewer")
+  supportMessages                 SupportMessage[]
+  supportRequests                 SupportRequest[]
+  role                            Role                             @relation(fields: [roleId], references: [id])
+  walletTransactionsCreated       WalletTransaction[]              @relation("WalletTransactionCreator")
+  gymCheckInsRecorded             GymCheckIn[]
+  resolvedPrivateAttendances      PrivateCourseAttendance[]        @relation("PrivateAttendanceResolver")
+  // note: FR-66/67 quan hệ ngược cho dạy thay, ca làm và chấm công
+  sessionCoachChanges             ClassSession[]                   @relation("SessionCoachChangedBy")
+  cancelledSessions               ClassSession[]                   @relation("SessionCancelledBy")
+  staffShifts                     StaffShift[]                     @relation("StaffShiftStaff")
+  createdStaffShifts              StaffShift[]                     @relation("StaffShiftCreator")
+  timeClockAdjustments            TimeClockAdjustment[]            @relation("TimeClockAdjustmentRequester")
+  reviewedTimeClockAdjustments    TimeClockAdjustment[]            @relation("TimeClockAdjustmentReviewer")
+  reviewedCoachAbsences           CoachAbsenceRequest[]            @relation("CoachAbsenceReviewer")
+  reviewedPrivateCoachAbsences    PrivateCoachAbsenceRequest[]     @relation("PrivateAbsenceReviewer")
+  payrollCompensations            PayrollCompensation[]           @relation("PayrollCompensationStaff")
+  payrollRecurringItems           PayrollRecurringItem[]          @relation("PayrollRecurringStaff")
+  payrollEntries                  PayrollEntry[]                  @relation("PayrollEntryStaff")
+  payrollPeriodsCreated           PayrollPeriod[]                 @relation("PayrollPeriodCreator")
+  payrollPeriodsApproved          PayrollPeriod[]                 @relation("PayrollPeriodApprover")
+  payrollMakeupCredits             PayrollMakeupCredit[]
+
+  @@index([roleId, status])
+  @@index([deletedAt])
+}
+
+model EmailVerificationToken {
+  id        Int       @id @default(autoincrement())
+  tokenHash String    @unique
+  userId    Int
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, expiresAt])
+}
+
+// Yêu cầu đổi email (FR-05): lưu email mới + hash OTP, chỉ đổi email thật sau khi nhập đúng OTP gửi tới email mới
+model EmailChangeRequest {
+  id        Int       @id @default(autoincrement())
+  userId    Int
+  newEmail  String    @db.VarChar(255)
+  tokenHash String    @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, expiresAt])
+}
+
+model PasswordResetToken {
+  id        Int       @id @default(autoincrement())
+  tokenHash String    @unique
+  userId    Int
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, expiresAt])
+}
+
+model RefreshToken {
+  id        Int       @id @default(autoincrement())
+  tokenHash String    @unique
+  userId    Int
+  expiresAt DateTime
+  revokedAt DateTime?
+  createdAt DateTime  @default(now())
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, expiresAt])
+}
+
+model Member {
+  userId                Int                       @id
+  memberCode            String                    @unique @db.VarChar(30)
+  trainingGoal          String?                   @db.VarChar(500)
+  dateOfBirth           DateTime?                 @db.Date
+  gender                String?                   @db.VarChar(20)
+  emergencyContact      String?                   @db.VarChar(100)
+  joinedAt              DateTime                  @default(now())
+  registrations         ClassRegistration[]
+  waitlists             ClassWaitlist[]
+  user                  User                      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  privateEnrollments    PrivateCourseEnrollment[]
+  assessments           ProgressAssessment[]
+  promotionUsages       PromotionUsage[]
+  promotionReservations PromotionReservation[]
+  refundRequests        RefundRequest[]
+  orders                ServiceOrder[]
+  wallet                Wallet?
+  subscriptions         MemberSubscription[]
+  gymCheckIns           GymCheckIn[]
+}
+
+model Coach {
+  userId                         Int                              @id
+  coachCode                      String                           @unique @db.VarChar(30)
+  bio                            String?
+  status                         CoachStatus                      @default(ACTIVE)
+  hiredAt                        DateTime?                        @db.Date
+  user                           User                             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  coachSports                    CoachSport[] // Bổ sung bảng năng lực chuyên môn (FR-14, FR-31)
+  availabilities                 CoachAvailability[]
+  availabilitySubmissions        CoachAvailabilitySubmission[]
+  availabilityChangeRequests     CoachAvailabilityChangeRequest[]
+  privateCourses                 CoachPrivateCourse[]
+  classes                        GroupClass[]
+  assignedWorkoutPlans           PlanPrivateEnrollment[]
+  privateEnrollments             PrivateCourseEnrollment[]
+  assessments                    ProgressAssessment[]
+  markedAttendances              SessionAttendance[]
+  createdWorkoutPlans            WorkoutPlan[]
+  markedPrivateCourseAttendances PrivateCourseAttendance[]
+  completedWorkoutPlanItems      WorkoutPlanItemCompletion[]
+  // note: FR-66 các buổi coach dạy thực tế / bị thay
+  taughtSessions                 ClassSession[]                   @relation("SessionActualCoach")
+  replacedSessions               ClassSession[]                   @relation("SessionReplacedCoach")
+  absenceRequests                CoachAbsenceRequest[]
+  privateAbsenceRequests         PrivateCoachAbsenceRequest[]     @relation("PrivateAbsenceCoach")
+  privateMakeupExceptions        PrivateCourseScheduleException[] @relation("PrivateMakeupCoach")
+}
+
+// Hồ sơ nhân sự lễ tân, giữ mã nhân sự giống coachCode của Coach (FR-07)
+model Receptionist {
+  userId    Int       @id
+  staffCode String    @unique @db.VarChar(30)
+  hiredAt   DateTime? @db.Date
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+// Bảng trung gian quản lý môn thể thao mà Coach có thể dạy (FR-14, FR-31)
+model CoachSport {
+  coachId Int
+  sportId Int
+  coach   Coach @relation(fields: [coachId], references: [userId], onDelete: Cascade)
+  sport   Sport @relation(fields: [sportId], references: [id], onDelete: Cascade)
+
+  @@id([coachId, sportId])
+}
+
+model Notification {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  title     String   @db.VarChar(160)
+  content   String
+  type      String   @db.VarChar(40)
+  isRead    Boolean  @default(false)
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, isRead, createdAt])
+}
+
+model AuditLog {
+  id         Int      @id @default(autoincrement())
+  actorId    Int?
+  action     String   @db.VarChar(80)
+  entityType String   @db.VarChar(80)
+  entityId   String   @db.VarChar(80)
+  oldData    Json?
+  newData    Json?
+  ipAddress  String?
+  createdAt  DateTime @default(now())
+  actor      User?    @relation(fields: [actorId], references: [id])
+
+  @@index([entityType, entityId, createdAt])
+}
+
+model Sport {
+  id                Int                          @id @default(autoincrement())
+  name              String                       @unique @db.VarChar(100)
+  description       String?
+  imageUrl          String?
+  isActive          Boolean                      @default(true)
+  passingScore      Decimal?                     @db.Decimal(5, 2)
+  createdAt         DateTime                     @default(now())
+  updatedAt         DateTime                     @updatedAt
+  classes           GroupClass[]
+  privateCourses    PrivateCourse[]
+  workoutPlans      WorkoutPlan[]
+  assessmentMetrics AssessmentMetricDefinition[]
+  coachSports       CoachSport[] // Quan hệ ngược về CoachSport
+  landingHeroSlides LandingHeroSlide[]
+}
+
+model LandingHeroSlide {
+  id        Int      @id @default(autoincrement())
+  title     String   @db.VarChar(160)
+  subtitle  String?
+  imageUrl  String
+  sportId   Int?
+  sortOrder Int      @default(0)
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  sport     Sport?   @relation(fields: [sportId], references: [id], onDelete: SetNull)
+
+  @@index([isActive, sortOrder])
+}
+
+model LandingFacility {
+  id          Int      @id @default(autoincrement())
+  name        String   @db.VarChar(160)
+  description String?
+  imageUrl    String
+  sortOrder   Int      @default(0)
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([isActive, sortOrder])
+}
+
+model SiteSetting {
+  id                       Int      @id @default(1)
+  hotline                  String   @db.VarChar(40)
+  openingHours             String   @db.VarChar(120)
+  location                 String   @db.VarChar(160)
+  brandDescription         String
+  authPromotionTitle       String?  @db.VarChar(200)
+  authPromotionDescription String?
+  updatedAt                DateTime @updatedAt
+}
+
+model CenterSetting {
+  id            Int      @id @default(1)
+  minimumShifts Int      @default(20)
+  updatedAt     DateTime @updatedAt
+}
+
+model GroupClass {
+  id                  Int                 @id @default(autoincrement())
+  sportId             Int
+  coachId             Int
+  name                String              @db.VarChar(160)
+  description         String?
+  capacity            Int
+  totalSessions       Int?
+  sessionsPerWeek     Int?
+  tuitionFee          Decimal             @db.Decimal(12, 2)
+  registrationOpenAt  DateTime
+  registrationCloseAt DateTime
+  startDate           DateTime            @db.Date
+  endDate             DateTime            @db.Date
+  status              ClassStatus         @default(DRAFT)
+  createdAt           DateTime            @default(now())
+  updatedAt           DateTime            @updatedAt
+  registrations       ClassRegistration[]
+  sessions            ClassSession[]
+  waitlists           ClassWaitlist[]
+  coach               Coach               @relation(fields: [coachId], references: [userId])
+  sport               Sport               @relation(fields: [sportId], references: [id])
+
+  @@index([sportId, coachId, status])
+}
+
+model Room {
+  id                        Int                              @id @default(autoincrement())
+  code                      String                           @unique @db.VarChar(30)
+  name                      String                           @db.VarChar(100)
+  capacity                  Int
+  location                  String?                          @db.VarChar(160)
+  status                    RoomStatus                       @default(AVAILABLE)
+  createdAt                 DateTime                         @default(now())
+  updatedAt                 DateTime                         @updatedAt
+  classSessions             ClassSession[]
+  privateSchedules          PrivateCourseSchedule[]
+  privateScheduleExceptions PrivateCourseScheduleException[]
+  newRoomChanges            ScheduleChange[]                 @relation("NewRoom")
+  oldRoomChanges            ScheduleChange[]                 @relation("OldRoom")
+}
+
+model ClassSession {
+  id                Int                  @id @default(autoincrement())
+  classId           Int
+  roomId            Int
+  startsAt          DateTime
+  endsAt            DateTime
+  createdAt         DateTime             @default(now())
+  updatedAt         DateTime             @updatedAt
+  note              String?
+  status            SessionStatus        @default(SCHEDULED)
+  // note: FR-66 coach dạy thực tế của buổi. NULL = theo coach của lớp; có giá trị = đã chốt hoặc dạy thay
+  coachId           Int?
+  // note: FR-66 coach chính bị thay (chỉ có khi dạy thay), lý do và người ghi nhận
+  replacedCoachId   Int?
+  coachChangeReason String?              @db.VarChar(300)
+  coachChangedById  Int?
+  coachChangedAt    DateTime?
+  // note: FR-66 coach chính vắng (lỗi của coach → không trả tiền buổi, trừ KPI ở giai đoạn sau)
+  coachAbsent       Boolean              @default(false)
+  // note: lý do / người / thời điểm hủy buổi (Manager hủy) để xem lại trên trang lớp
+  cancelReason      String?              @db.VarChar(500)
+  cancelledAt       DateTime?
+  cancelledById     Int?
+  groupClass        GroupClass           @relation(fields: [classId], references: [id], onDelete: Cascade)
+  room              Room                 @relation(fields: [roomId], references: [id])
+  coach             Coach?               @relation("SessionActualCoach", fields: [coachId], references: [userId])
+  replacedCoach     Coach?               @relation("SessionReplacedCoach", fields: [replacedCoachId], references: [userId])
+  coachChangedBy    User?                @relation("SessionCoachChangedBy", fields: [coachChangedById], references: [id])
+  cancelledBy       User?                @relation("SessionCancelledBy", fields: [cancelledById], references: [id])
+  changes           ScheduleChange[]
+  attendances       SessionAttendance[]
+  assessments       ProgressAssessment[]
+  absenceRequest    CoachAbsenceRequest? @relation("AbsentSession")
+  makeupFor         CoachAbsenceRequest? @relation("MakeupSession")
+
+  @@index([classId, startsAt])
+  @@index([roomId, startsAt, endsAt])
+  @@index([coachId, startsAt])
+}
+
+// FR-67: ca làm của lễ tân do Manager xếp, kèm giờ vào/ra thực tế (chấm công) trên chính ca đó
+model StaffShift {
+  id           Int                   @id @default(autoincrement())
+  staffId      Int
+  startsAt     DateTime
+  endsAt       DateTime
+  status       StaffShiftStatus      @default(SCHEDULED)
+  note         String?               @db.VarChar(300)
+  cancelReason String?               @db.VarChar(300)
+  clockInAt    DateTime?
+  clockOutAt   DateTime?
+  createdById  Int
+  createdAt    DateTime              @default(now())
+  updatedAt    DateTime              @updatedAt
+  staff        User                  @relation("StaffShiftStaff", fields: [staffId], references: [id])
+  createdBy    User                  @relation("StaffShiftCreator", fields: [createdById], references: [id])
+  adjustments  TimeClockAdjustment[]
+
+  @@index([staffId, startsAt])
+  @@index([startsAt])
+}
+
+enum PayrollPeriodStatus {
+  DRAFT
+  APPROVED
+}
+
+enum PayrollItemKind {
+  ALLOWANCE
+  DEDUCTION
+}
+
+model PayrollCompensation {
+  id                 Int      @id @default(autoincrement())
+  staffId            Int
+  baseSalary         Decimal  @db.Decimal(14, 0)
+  effectiveFromMonth String   @db.VarChar(7)
+  effectiveToMonth   String?  @db.VarChar(7)
+  createdAt          DateTime @default(now())
+  staff              User     @relation("PayrollCompensationStaff", fields: [staffId], references: [id])
+
+  @@unique([staffId, effectiveFromMonth])
+  @@index([staffId, effectiveToMonth])
+}
+
+model PayrollRecurringItem {
+  id                 Int             @id @default(autoincrement())
+  staffId            Int
+  name               String          @db.VarChar(100)
+  kind               PayrollItemKind
+  amount             Decimal         @db.Decimal(14, 0)
+  effectiveFromMonth String          @db.VarChar(7)
+  effectiveToMonth   String?         @db.VarChar(7)
+  isActive           Boolean         @default(true)
+  createdAt          DateTime        @default(now())
+  staff              User            @relation("PayrollRecurringStaff", fields: [staffId], references: [id])
+
+  @@index([staffId, effectiveFromMonth, effectiveToMonth])
+}
+
+model PayrollPeriod {
+  id           Int                 @id @default(autoincrement())
+  month        String              @unique @db.VarChar(7)
+  status       PayrollPeriodStatus @default(DRAFT)
+  createdById  Int
+  approvedById Int?
+  createdAt    DateTime            @default(now())
+  approvedAt   DateTime?
+  createdBy    User                @relation("PayrollPeriodCreator", fields: [createdById], references: [id])
+  approvedBy   User?               @relation("PayrollPeriodApprover", fields: [approvedById], references: [id])
+  entries      PayrollEntry[]
+}
+
+model PayrollEntry {
+  id                 Int           @id @default(autoincrement())
+  periodId           Int
+  staffId            Int
+  role               String        @db.VarChar(20)
+  staffName          String        @db.VarChar(100)
+  staffCode          String?       @db.VarChar(30)
+  baseSalary         Decimal       @db.Decimal(14, 0)
+  scheduledUnits     Int
+  absentUnits        Int
+  absenceDeduction   Decimal       @db.Decimal(14, 0)
+  makeupCredit       Decimal       @db.Decimal(14, 0)
+  allowanceTotal     Decimal       @db.Decimal(14, 0)
+  deductionTotal     Decimal       @db.Decimal(14, 0)
+  netAmount          Decimal       @db.Decimal(14, 0)
+  lineItems          Json
+  workEvidence       Json
+  reviewIssues       Json
+  makeupCredits      PayrollMakeupCredit[]
+  period             PayrollPeriod @relation(fields: [periodId], references: [id])
+  staff              User          @relation("PayrollEntryStaff", fields: [staffId], references: [id])
+
+  @@unique([periodId, staffId])
+  @@index([staffId, periodId])
+}
+
+model PayrollMakeupCredit {
+  id          Int          @id @default(autoincrement())
+  entryId     Int
+  staffId     Int
+  sourceKind  String       @db.VarChar(20)
+  sourceId    Int
+  amount      Decimal      @db.Decimal(14, 0)
+  entry       PayrollEntry @relation(fields: [entryId], references: [id])
+  staff       User         @relation(fields: [staffId], references: [id])
+
+  @@unique([sourceKind, sourceId])
+  @@index([staffId])
+}
+
+model CoachAbsenceRequest {
+  id              Int                @id @default(autoincrement())
+  sessionId       Int                @unique
+  coachId         Int
+  reason          String             @db.VarChar(300)
+  status          CoachAbsenceStatus @default(PENDING)
+  requestedAt     DateTime           @default(now())
+  reviewedById    Int?
+  reviewedAt      DateTime?
+  reviewReason    String?            @db.VarChar(300)
+  makeupSessionId Int?               @unique
+  makeupCreatedAt DateTime?
+  session         ClassSession       @relation("AbsentSession", fields: [sessionId], references: [id])
+  makeupSession   ClassSession?      @relation("MakeupSession", fields: [makeupSessionId], references: [id])
+  coach           Coach              @relation(fields: [coachId], references: [userId])
+  reviewedBy      User?              @relation("CoachAbsenceReviewer", fields: [reviewedById], references: [id])
+
+  @@index([status, requestedAt])
+}
+
+model PrivateCoachAbsenceRequest {
+  id               Int                   @id @default(autoincrement())
+  scheduleId       Int
+  sessionDate      DateTime              @db.Date
+  coachId          Int
+  reason           String                @db.VarChar(300)
+  status           CoachAbsenceStatus    @default(PENDING)
+  requestedAt      DateTime              @default(now())
+  originalStartsAt DateTime
+  originalEndsAt   DateTime
+  reviewedById     Int?
+  reviewedAt       DateTime?
+  reviewReason     String?               @db.VarChar(300)
+  makeupStartsAt   DateTime?
+  makeupEndsAt     DateTime?
+  makeupRoomId     Int?
+  makeupCoachId    Int?
+  makeupCreatedAt  DateTime?
+  schedule         PrivateCourseSchedule @relation(fields: [scheduleId], references: [id])
+  coach            Coach                 @relation("PrivateAbsenceCoach", fields: [coachId], references: [userId])
+  reviewedBy       User?                 @relation("PrivateAbsenceReviewer", fields: [reviewedById], references: [id])
+
+  @@unique([scheduleId, sessionDate])
+  @@index([status, requestedAt])
+}
+
+// FR-67: yêu cầu sửa giờ vào/ra (quên chấm công, chấm sai) → Manager duyệt mới ghi vào ca
+model TimeClockAdjustment {
+  id            Int                       @id @default(autoincrement())
+  shiftId       Int
+  requestedById Int
+  clockInAt     DateTime?
+  clockOutAt    DateTime?
+  oldClockInAt  DateTime?
+  oldClockOutAt DateTime?
+  reason        String                    @db.VarChar(300)
+  status        TimeClockAdjustmentStatus @default(PENDING)
+  reviewedById  Int?
+  reviewedAt    DateTime?
+  reviewNote    String?                   @db.VarChar(300)
+  createdAt     DateTime                  @default(now())
+  shift         StaffShift                @relation(fields: [shiftId], references: [id], onDelete: Cascade)
+  requestedBy   User                      @relation("TimeClockAdjustmentRequester", fields: [requestedById], references: [id])
+  reviewedBy    User?                     @relation("TimeClockAdjustmentReviewer", fields: [reviewedById], references: [id])
+
+  @@index([status, createdAt])
+  @@index([shiftId, status])
+}
+
+model ScheduleChange {
+  id             Int          @id @default(autoincrement())
+  classSessionId Int
+  changedById    Int
+  oldStartsAt    DateTime
+  newStartsAt    DateTime
+  oldRoomId      Int?
+  newRoomId      Int?
+  reason         String
+  createdAt      DateTime     @default(now())
+  changedBy      User         @relation(fields: [changedById], references: [id])
+  classSession   ClassSession @relation(fields: [classSessionId], references: [id], onDelete: Cascade)
+  newRoom        Room?        @relation("NewRoom", fields: [newRoomId], references: [id])
+  oldRoom        Room?        @relation("OldRoom", fields: [oldRoomId], references: [id])
+}
+
+model ClassRegistration {
+  id           Int                  @id @default(autoincrement())
+  memberId     Int
+  classId      Int
+  status       RegistrationStatus   @default(PENDING_PAYMENT)
+  registeredAt DateTime             @default(now())
+  cancelledAt  DateTime?
+  price        Decimal              @db.Decimal(12, 2)
+  groupClass   GroupClass           @relation(fields: [classId], references: [id])
+  member       Member               @relation(fields: [memberId], references: [userId])
+  orderItems   OrderItem[]
+  assessments  ProgressAssessment[]
+  attendances  SessionAttendance[]
+
+  @@unique([memberId, classId])
+  @@index([classId, status])
+}
+
+model ClassWaitlist {
+  id             Int                       @id @default(autoincrement())
+  memberId       Int
+  classId        Int
+  status         WaitlistStatus            @default(WAITING)
+  joinedAt       DateTime                  @default(now())
+  offeredAt      DateTime?
+  offerExpiresAt DateTime?
+  groupClass     GroupClass                @relation(fields: [classId], references: [id])
+  member         Member                    @relation(fields: [memberId], references: [userId])
+  invitations    ClassWaitlistInvitation[]
+
+  @@unique([memberId, classId])
+  @@index([classId, status, joinedAt])
+}
+
+model ClassWaitlistInvitation {
+  id            Int                      @id @default(autoincrement())
+  waitlistId    Int
+  status        WaitlistInvitationStatus @default(OFFERED)
+  offeredAt     DateTime                 @default(now())
+  expiresAt     DateTime
+  respondedAt   DateTime?
+  orderId       Int?                     @unique
+  failureReason String?                  @db.VarChar(40)
+  createdAt     DateTime                 @default(now())
+  updatedAt     DateTime                 @updatedAt
+  waitlist      ClassWaitlist            @relation(fields: [waitlistId], references: [id], onDelete: Cascade)
+  order         ServiceOrder?            @relation(fields: [orderId], references: [id], onDelete: SetNull)
+
+  @@index([waitlistId, createdAt])
+  @@index([status, expiresAt])
+}
+
+model SessionAttendance {
+  id             Int               @id @default(autoincrement())
+  registrationId Int
+  classSessionId Int
+  status         AttendanceStatus
+  checkedAt      DateTime?
+  note           String?
+  createdAt      DateTime          @default(now())
+  markedById     Int?
+  updatedAt      DateTime          @default(now()) @updatedAt
+  classSession   ClassSession      @relation(fields: [classSessionId], references: [id], onDelete: Cascade)
+  markedBy       Coach?            @relation(fields: [markedById], references: [userId])
+  registration   ClassRegistration @relation(fields: [registrationId], references: [id], onDelete: Cascade)
+
+  @@unique([registrationId, classSessionId])
+  @@index([classSessionId])
+}
+
+model PrivateCourse {
+  id                     Int                       @id @default(autoincrement())
+  sportId                Int
+  name                   String                    @db.VarChar(160)
+  description            String?
+  totalSessions          Int
+  sessionDurationMinutes Int
+  validityDays           Int
+  price                  Decimal                   @db.Decimal(12, 2)
+  status                 CourseStatus              @default(DRAFT)
+  createdAt              DateTime                  @default(now())
+  updatedAt              DateTime                  @updatedAt
+  coaches                CoachPrivateCourse[]
+  sport                  Sport                     @relation(fields: [sportId], references: [id])
+  enrollments            PrivateCourseEnrollment[]
+
+  @@index([sportId, status])
+}
+
+model CoachPrivateCourse {
+  coachId         Int
+  privateCourseId Int
+  customPrice     Decimal?      @db.Decimal(12, 2)
+  isActive        Boolean       @default(true)
+  coach           Coach         @relation(fields: [coachId], references: [userId], onDelete: Cascade)
+  privateCourse   PrivateCourse @relation(fields: [privateCourseId], references: [id], onDelete: Cascade)
+
+  @@id([coachId, privateCourseId])
+}
+
+model CoachAvailability {
+  id            Int                          @id @default(autoincrement())
+  coachId       Int
+  dayOfWeek     Int
+  startTime     DateTime                     @db.Time(6)
+  endTime       DateTime                     @db.Time(6)
+  effectiveFrom DateTime                     @db.Date
+  effectiveTo   DateTime?                    @db.Date
+  status        AvailabilityStatus           @default(AVAILABLE)
+  coach         Coach                        @relation(fields: [coachId], references: [userId], onDelete: Cascade)
+  selections    CoachAvailabilitySelection[]
+
+  @@index([coachId, dayOfWeek, effectiveFrom])
+}
+
+model CoachAvailabilitySubmission {
+  id              Int                              @id @default(autoincrement())
+  coachId         Int
+  month           DateTime                         @db.Date
+  revision        Int                              @default(1)
+  status          AvailabilitySubmissionStatus     @default(DRAFT)
+  submittedAt     DateTime?
+  reviewedAt      DateTime?
+  reviewedById    Int?
+  rejectionReason String?                          @db.VarChar(500)
+  copiedFromId    Int?
+  createdAt       DateTime                         @default(now())
+  updatedAt       DateTime                         @updatedAt
+  coach           Coach                            @relation(fields: [coachId], references: [userId], onDelete: Cascade)
+  reviewer        User?                            @relation("AvailabilitySubmissionReviewer", fields: [reviewedById], references: [id])
+  copiedFrom      CoachAvailabilitySubmission?     @relation("AvailabilitySubmissionCopy", fields: [copiedFromId], references: [id])
+  copies          CoachAvailabilitySubmission[]    @relation("AvailabilitySubmissionCopy")
+  selections      CoachAvailabilitySelection[]
+  changeRequests  CoachAvailabilityChangeRequest[]
+
+  @@unique([coachId, month])
+  @@index([month, status, submittedAt])
+}
+
+model CoachAvailabilitySelection {
+  id                     Int                         @id @default(autoincrement())
+  submissionId           Int
+  dayOfWeek              Int
+  shiftCode              String                      @db.VarChar(20)
+  isAssigned             Boolean                     @default(false)
+  approvedAvailabilityId Int?
+  createdAt              DateTime                    @default(now())
+  submission             CoachAvailabilitySubmission @relation(fields: [submissionId], references: [id], onDelete: Cascade)
+  approvedAvailability   CoachAvailability?          @relation(fields: [approvedAvailabilityId], references: [id], onDelete: SetNull)
+
+  @@unique([submissionId, dayOfWeek, shiftCode])
+  @@index([approvedAvailabilityId])
+}
+
+model CoachAvailabilityChangeRequest {
+  id              Int                         @id @default(autoincrement())
+  coachId         Int
+  submissionId    Int
+  oldDayOfWeek    Int
+  oldShiftCode    String                      @db.VarChar(20)
+  newDayOfWeek    Int
+  newShiftCode    String                      @db.VarChar(20)
+  reason          String                      @db.VarChar(500)
+  status          AvailabilityChangeStatus    @default(SUBMITTED)
+  submittedAt     DateTime                    @default(now())
+  reviewedAt      DateTime?
+  reviewedById    Int?
+  rejectionReason String?                     @db.VarChar(500)
+  affectedSummary Json?
+  coach           Coach                       @relation(fields: [coachId], references: [userId], onDelete: Cascade)
+  submission      CoachAvailabilitySubmission @relation(fields: [submissionId], references: [id], onDelete: Cascade)
+  reviewer        User?                       @relation("AvailabilityChangeReviewer", fields: [reviewedById], references: [id])
+
+  @@index([coachId, status, submittedAt])
+  @@index([submissionId])
+}
+
+model PrivateCourseEnrollment {
+  id                Int                     @id @default(autoincrement())
+  memberId          Int
+  privateCourseId   Int
+  coachId           Int
+  purchasedSessions Int
+  remainingSessions Int
+  purchasedPrice    Decimal                 @db.Decimal(12, 2)
+  startDate         DateTime                @db.Date
+  expiryDate        DateTime                @db.Date
+  status            EnrollmentStatus        @default(PENDING_PAYMENT)
+  enrolledAt        DateTime                @default(now())
+  orderItem         OrderItem?
+  plans             PlanPrivateEnrollment[]
+  coach             Coach                   @relation(fields: [coachId], references: [userId])
+  member            Member                  @relation(fields: [memberId], references: [userId])
+  privateCourse     PrivateCourse           @relation(fields: [privateCourseId], references: [id])
+  schedules         PrivateCourseSchedule[]
+  assessments       ProgressAssessment[]
+
+  @@index([memberId, status, expiryDate])
+  @@index([coachId, status])
+}
+
+model PrivateCourseSchedule {
+  id              Int                              @id @default(autoincrement())
+  enrollmentId    Int
+  roomId          Int
+  dayOfWeek       Int
+  startTime       DateTime                         @db.Time(6)
+  endTime         DateTime                         @db.Time(6)
+  effectiveFrom   DateTime                         @db.Date
+  effectiveTo     DateTime                         @db.Date
+  status          ScheduleStatus                   @default(ACTIVE)
+  enrollment      PrivateCourseEnrollment          @relation(fields: [enrollmentId], references: [id], onDelete: Cascade)
+  room            Room                             @relation(fields: [roomId], references: [id])
+  attendances     PrivateCourseAttendance[]
+  exceptions      PrivateCourseScheduleException[]
+  absenceRequests PrivateCoachAbsenceRequest[]
+
+  @@unique([enrollmentId, dayOfWeek, startTime])
+  @@index([roomId, dayOfWeek, startTime, endTime])
+}
+
+model PrivateCourseScheduleException {
+  id                  Int                           @id @default(autoincrement())
+  scheduleId          Int
+  sessionDate         DateTime                      @db.Date
+  action              PrivateCourseOccurrenceAction
+  rescheduledStartsAt DateTime?
+  rescheduledEndsAt   DateTime?
+  newRoomId           Int?
+  newCoachId          Int?
+  reason              String                        @db.VarChar(500)
+  changedAt           DateTime                      @default(now())
+  schedule            PrivateCourseSchedule         @relation(fields: [scheduleId], references: [id], onDelete: Cascade)
+  newRoom             Room?                         @relation(fields: [newRoomId], references: [id])
+  newCoach            Coach?                        @relation("PrivateMakeupCoach", fields: [newCoachId], references: [userId])
+
+  @@unique([scheduleId, sessionDate])
+  @@index([sessionDate, action])
+}
+
+model PrivateCourseAttendance {
+  id                 Int                         @id @default(autoincrement())
+  scheduleId         Int
+  sessionDate        DateTime                    @db.Date
+  startsAt           DateTime
+  endsAt             DateTime
+  completedAt        DateTime                    @default(now())
+  markedById         Int
+  // Buổi Coach ghi nhận chỉ trừ vào khóa học sau khi hội viên xác nhận (hoặc tự xác nhận sau 48 giờ)
+  status             PrivateAttendanceStatus     @default(PENDING_CONFIRMATION)
+  confirmedAt        DateTime?
+  disputeReason      String?                     @db.VarChar(500)
+  resolvedById       Int?
+  resolvedAt         DateTime?
+  resolutionNote     String?                     @db.VarChar(500)
+  schedule           PrivateCourseSchedule       @relation(fields: [scheduleId], references: [id], onDelete: Cascade)
+  markedBy           Coach                       @relation(fields: [markedById], references: [userId])
+  resolvedBy         User?                       @relation("PrivateAttendanceResolver", fields: [resolvedById], references: [id])
+  assessments        ProgressAssessment[]
+  completedPlanItems WorkoutPlanItemCompletion[]
+
+  @@unique([scheduleId, sessionDate])
+  @@index([markedById, completedAt])
+  @@index([status, completedAt])
+}
+
+enum PrivateAttendanceStatus {
+  PENDING_CONFIRMATION
+  CONFIRMED
+  DISPUTED
+  REJECTED
+}
+
+// Gói sử dụng phòng tập theo tháng, không kèm Coach
+model MembershipPlan {
+  id             Int                  @id @default(autoincrement())
+  name           String               @db.VarChar(160)
+  durationMonths Int
+  price          Decimal              @db.Decimal(12, 2)
+  description    String?
+  imageUrl       String?              @db.Text
+  status         CourseStatus         @default(DRAFT)
+  createdAt      DateTime             @default(now())
+  updatedAt      DateTime             @updatedAt
+  subscriptions  MemberSubscription[]
+
+  @@index([status, durationMonths])
+}
+
+// startDate/endDate chỉ có sau khi thanh toán đủ; hết hạn được suy ra từ endDate
+model MemberSubscription {
+  id          Int                @id @default(autoincrement())
+  memberId    Int
+  planId      Int
+  price       Decimal            @db.Decimal(12, 2)
+  startDate   DateTime?          @db.Date
+  endDate     DateTime?          @db.Date
+  status      SubscriptionStatus @default(PENDING_PAYMENT)
+  purchasedAt DateTime           @default(now())
+  member      Member             @relation(fields: [memberId], references: [userId])
+  plan        MembershipPlan     @relation(fields: [planId], references: [id])
+  orderItem   OrderItem?
+  checkIns    GymCheckIn[]
+
+  @@index([memberId, status, endDate])
+}
+
+model GymCheckIn {
+  id             Int                @id @default(autoincrement())
+  memberId       Int
+  subscriptionId Int
+  checkedInById  Int
+  method         CheckInMethod      @default(MANUAL)
+  checkedInAt    DateTime           @default(now())
+  member         Member             @relation(fields: [memberId], references: [userId])
+  subscription   MemberSubscription @relation(fields: [subscriptionId], references: [id])
+  checkedInBy    User               @relation(fields: [checkedInById], references: [id])
+
+  @@index([memberId, checkedInAt])
+  @@index([checkedInAt])
+}
+
+model SupportRequest {
+  id          Int                 @id @default(autoincrement())
+  requesterId Int
+  subject     String              @db.VarChar(200)
+  description String
+  category    String              @db.VarChar(50)
+  priority    Priority            @default(MEDIUM)
+  status      RequestStatus       @default(OPEN)
+  createdAt   DateTime            @default(now())
+  resolvedAt  DateTime?
+  assignments RequestAssignment[]
+  messages    SupportMessage[]
+  requester   User                @relation(fields: [requesterId], references: [id])
+
+  @@index([requesterId, status])
+}
+
+model SupportMessage {
+  id            Int            @id @default(autoincrement())
+  requestId     Int
+  senderId      Int
+  content       String
+  attachmentUrl String?
+  isInternal    Boolean        @default(false)
+  sentAt        DateTime       @default(now())
+  request       SupportRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  sender        User           @relation(fields: [senderId], references: [id])
+
+  @@index([requestId, sentAt])
+}
+
+model RequestAssignment {
+  id           Int              @id @default(autoincrement())
+  requestId    Int
+  assignedToId Int
+  assignedById Int
+  assignedAt   DateTime         @default(now())
+  unassignedAt DateTime?
+  status       AssignmentStatus @default(ACTIVE)
+  note         String?
+  assignedBy   User             @relation("AssignedBy", fields: [assignedById], references: [id])
+  assignedTo   User             @relation("AssignedTo", fields: [assignedToId], references: [id])
+  request      SupportRequest   @relation(fields: [requestId], references: [id], onDelete: Cascade)
+
+  @@index([requestId, status])
+  @@index([assignedToId, status])
+}
+
+model ServiceOrder {
+  id                   Int                      @id @default(autoincrement())
+  memberId             Int
+  promotionId          Int?
+  orderNumber          String                   @unique @db.VarChar(40)
+  originalAmount       Decimal                  @db.Decimal(12, 2)
+  discountAmount       Decimal                  @default(0) @db.Decimal(12, 2)
+  finalAmount          Decimal                  @db.Decimal(12, 2)
+  status               OrderStatus              @default(CART)
+  expiresAt            DateTime?
+  paidAt               DateTime?
+  createdAt            DateTime                 @default(now())
+  updatedAt            DateTime                 @updatedAt
+  invoice              Invoice?
+  items                OrderItem[]
+  payments             Payment[]
+  promotionUsage       PromotionUsage?
+  promotionReservation PromotionReservation?
+  waitlistInvitation   ClassWaitlistInvitation?
+  member               Member                   @relation(fields: [memberId], references: [userId])
+  promotion            Promotion?               @relation(fields: [promotionId], references: [id])
+
+  @@index([memberId, status, createdAt])
+}
+
+model OrderItem {
+  id                   Int                      @id @default(autoincrement())
+  orderId              Int
+  classRegistrationId  Int?
+  privateEnrollmentId  Int?                     @unique
+  memberSubscriptionId Int?                     @unique
+  itemType             OrderItemType
+  itemNameSnapshot     String                   @db.VarChar(200)
+  unitPrice            Decimal                  @db.Decimal(12, 2)
+  discountAmount       Decimal                  @default(0) @db.Decimal(12, 2)
+  finalAmount          Decimal                  @db.Decimal(12, 2)
+  createdAt            DateTime                 @default(now())
+  classRegistration    ClassRegistration?       @relation(fields: [classRegistrationId], references: [id])
+  order                ServiceOrder             @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  privateEnrollment    PrivateCourseEnrollment? @relation(fields: [privateEnrollmentId], references: [id])
+  memberSubscription   MemberSubscription?      @relation(fields: [memberSubscriptionId], references: [id])
+  paymentAdjustments   PaymentAdjustment[]
+  refundRequests       RefundRequest[]
+
+  @@index([orderId])
+}
+
+model Promotion {
+  id              Int                    @id @default(autoincrement())
+  code            String                 @unique @db.VarChar(50)
+  name            String                 @db.VarChar(160)
+  discountType    DiscountType
+  discountValue   Decimal                @db.Decimal(12, 2)
+  maxDiscount     Decimal?               @db.Decimal(12, 2)
+  minOrderAmount  Decimal                @default(0) @db.Decimal(12, 2)
+  applicableType  PromoScope             @default(ALL)
+  startAt         DateTime
+  endAt           DateTime
+  totalUsageLimit Int?
+  perMemberLimit  Int?
+  isPublic        Boolean                @default(false)
+  status          PromotionStatus        @default(DRAFT)
+  createdAt       DateTime               @default(now())
+  updatedAt       DateTime               @updatedAt
+  usages          PromotionUsage[]
+  reservations    PromotionReservation[]
+  orders          ServiceOrder[]
+}
+
+model PromotionReservation {
+  id          Int                        @id @default(autoincrement())
+  promotionId Int
+  memberId    Int
+  orderId     Int                        @unique
+  status      PromotionReservationStatus @default(ACTIVE)
+  expiresAt   DateTime
+  createdAt   DateTime                   @default(now())
+  updatedAt   DateTime                   @updatedAt
+  promotion   Promotion                  @relation(fields: [promotionId], references: [id])
+  member      Member                     @relation(fields: [memberId], references: [userId])
+  order       ServiceOrder               @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@index([promotionId, status, expiresAt])
+  @@index([promotionId, memberId, status, expiresAt])
+}
+
+model PromotionUsage {
+  id          Int          @id @default(autoincrement())
+  promotionId Int
+  memberId    Int
+  orderId     Int          @unique
+  usedAt      DateTime     @default(now())
+  member      Member       @relation(fields: [memberId], references: [userId])
+  order       ServiceOrder @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  promotion   Promotion    @relation(fields: [promotionId], references: [id])
+
+  @@index([promotionId, memberId])
+}
+
+model PaymentMethod {
+  id       Int       @id @default(autoincrement())
+  code     String    @unique @db.VarChar(40)
+  name     String    @db.VarChar(100)
+  isOnline Boolean
+  isActive Boolean   @default(true)
+  payments Payment[]
+}
+
+model Payment {
+  id                Int                 @id @default(autoincrement())
+  orderId           Int
+  paymentMethodId   Int
+  collectedById     Int?
+  reference         String              @unique @db.VarChar(80)
+  amount            Decimal             @db.Decimal(12, 2)
+  channel           PaymentChannel
+  status            PaymentStatus       @default(PENDING)
+  paidAt            DateTime?
+  createdAt         DateTime            @default(now())
+  onlineTransaction OnlineTransaction?
+  collectedBy       User?               @relation("PaymentCollector", fields: [collectedById], references: [id])
+  order             ServiceOrder        @relation(fields: [orderId], references: [id])
+  paymentMethod     PaymentMethod       @relation(fields: [paymentMethodId], references: [id])
+  adjustments       PaymentAdjustment[]
+  refundRequests    RefundRequest[]
+
+  @@index([orderId, status])
+}
+
+model OnlineTransaction {
+  id                    Int               @id @default(autoincrement())
+  paymentId             Int               @unique
+  provider              String            @db.VarChar(50)
+  providerTransactionId String?           @unique @db.VarChar(120)
+  requestPayload        Json?
+  responsePayload       Json?
+  status                TransactionStatus @default(PENDING)
+  processedAt           DateTime?
+  payment               Payment           @relation(fields: [paymentId], references: [id], onDelete: Cascade)
+}
+
+model Invoice {
+  id             Int          @id @default(autoincrement())
+  orderId        Int          @unique
+  invoiceNumber  String       @unique @db.VarChar(50)
+  issuedAt       DateTime     @default(now())
+  subtotal       Decimal      @db.Decimal(12, 2)
+  discountAmount Decimal      @db.Decimal(12, 2)
+  totalAmount    Decimal      @db.Decimal(12, 2)
+  order          ServiceOrder @relation(fields: [orderId], references: [id], onDelete: Cascade)
+}
+
+model Wallet {
+  id           Int                 @id @default(autoincrement())
+  memberId     Int                 @unique
+  balance      Decimal             @default(0) @db.Decimal(12, 2)
+  version      Int                 @default(0)
+  createdAt    DateTime            @default(now())
+  updatedAt    DateTime            @updatedAt
+  member       Member              @relation(fields: [memberId], references: [userId], onDelete: Cascade)
+  transactions WalletTransaction[]
+}
+
+model WalletTransaction {
+  id             Int                   @id @default(autoincrement())
+  walletId       Int
+  createdById    Int?
+  type           WalletTransactionType
+  amount         Decimal               @db.Decimal(12, 2)
+  balanceBefore  Decimal               @db.Decimal(12, 2)
+  balanceAfter   Decimal               @db.Decimal(12, 2)
+  referenceType  String                @db.VarChar(60)
+  referenceId    String                @db.VarChar(100)
+  idempotencyKey String                @unique @db.VarChar(120)
+  description    String?
+  createdAt      DateTime              @default(now())
+  createdBy      User?                 @relation("WalletTransactionCreator", fields: [createdById], references: [id])
+  wallet         Wallet                @relation(fields: [walletId], references: [id], onDelete: Cascade)
+
+  @@index([walletId, createdAt])
+}
+
+model PaymentAdjustment {
+  id              Int            @id @default(autoincrement())
+  paymentId       Int
+  orderItemId     Int?
+  refundRequestId Int?
+  createdById     Int
+  type            AdjustmentType
+  amount          Decimal        @db.Decimal(12, 2)
+  reason          String
+  createdAt       DateTime       @default(now())
+  createdBy       User           @relation(fields: [createdById], references: [id])
+  payment         Payment        @relation(fields: [paymentId], references: [id])
+  orderItem       OrderItem?     @relation(fields: [orderItemId], references: [id])
+  refundRequest   RefundRequest? @relation(fields: [refundRequestId], references: [id])
+
+  @@index([paymentId, createdAt])
+  @@index([orderItemId, createdAt])
+  @@index([refundRequestId])
+}
+
+model RefundRequest {
+  id              Int                 @id @default(autoincrement())
+  paymentId       Int?
+  orderItemId     Int
+  memberId        Int
+  reviewedById    Int?
+  requestedAmount Decimal             @db.Decimal(12, 2)
+  reason          String
+  status          RefundStatus        @default(REQUESTED)
+  requestedAt     DateTime            @default(now())
+  reviewedAt      DateTime?
+  reviewNote      String?
+  completedAt     DateTime?
+  approvedAmount  Decimal?            @db.Decimal(12, 2)
+  adjustments     PaymentAdjustment[]
+  orderItem       OrderItem           @relation(fields: [orderItemId], references: [id])
+  member          Member              @relation(fields: [memberId], references: [userId])
+  payment         Payment?            @relation(fields: [paymentId], references: [id])
+  reviewedBy      User?               @relation(fields: [reviewedById], references: [id])
+
+  @@index([paymentId, status])
+  @@index([orderItemId, status])
+  @@index([memberId, status])
+}
+
+model WorkoutPlan {
+  id            Int                     @id @default(autoincrement())
+  sportId       Int
+  createdById   Int
+  name          String                  @db.VarChar(160)
+  level         String                  @db.VarChar(40)
+  description   String?
+  durationWeeks Int?
+  status        PlanStatus              @default(DRAFT)
+  createdAt     DateTime                @default(now())
+  updatedAt     DateTime                @updatedAt
+  assignments   PlanPrivateEnrollment[]
+  createdBy     Coach                   @relation(fields: [createdById], references: [userId])
+  sport         Sport                   @relation(fields: [sportId], references: [id])
+  items         WorkoutPlanItem[]
+
+  @@index([sportId, status])
+}
+
+model WorkoutPlanItem {
+  id              Int                         @id @default(autoincrement())
+  workoutPlanId   Int
+  weekNumber      Int
+  sessionNumber   Int
+  itemOrder       Int
+  title           String                      @db.VarChar(160)
+  content         String
+  durationMinutes Int?
+  sets            Int?
+  repetitions     Int?
+  intensity       String?                     @db.VarChar(40)
+  note            String?
+  workoutPlan     WorkoutPlan                 @relation(fields: [workoutPlanId], references: [id], onDelete: Cascade)
+  completions     WorkoutPlanItemCompletion[]
+
+  @@unique([workoutPlanId, weekNumber, sessionNumber, itemOrder])
+}
+
+model PlanPrivateEnrollment {
+  id             Int                         @id @default(autoincrement())
+  enrollmentId   Int
+  workoutPlanId  Int
+  assignedById   Int
+  assignedAt     DateTime                    @default(now())
+  status         PlanAssignmentStatus        @default(ACTIVE)
+  assignedBy     Coach                       @relation(fields: [assignedById], references: [userId])
+  enrollment     PrivateCourseEnrollment     @relation(fields: [enrollmentId], references: [id], onDelete: Cascade)
+  workoutPlan    WorkoutPlan                 @relation(fields: [workoutPlanId], references: [id])
+  completedItems WorkoutPlanItemCompletion[]
+
+  @@unique([enrollmentId, workoutPlanId])
+  @@index([workoutPlanId])
+}
+
+model WorkoutPlanItemCompletion {
+  id                        Int                     @id @default(autoincrement())
+  planAssignmentId          Int
+  workoutPlanItemId         Int
+  privateCourseAttendanceId Int
+  completedById             Int
+  completedAt               DateTime                @default(now())
+  note                      String?                 @db.VarChar(500)
+  planAssignment            PlanPrivateEnrollment   @relation(fields: [planAssignmentId], references: [id], onDelete: Cascade)
+  workoutPlanItem           WorkoutPlanItem         @relation(fields: [workoutPlanItemId], references: [id], onDelete: Cascade)
+  privateCourseAttendance   PrivateCourseAttendance @relation(fields: [privateCourseAttendanceId], references: [id], onDelete: Cascade)
+  completedBy               Coach                   @relation(fields: [completedById], references: [userId])
+
+  @@unique([privateCourseAttendanceId, workoutPlanItemId])
+  @@index([planAssignmentId, completedAt])
+}
+
+model ProgressAssessment {
+  id                        Int                      @id @default(autoincrement())
+  memberId                  Int
+  coachId                   Int
+  classRegistrationId       Int?
+  privateEnrollmentId       Int?
+  classSessionId            Int?
+  privateCourseAttendanceId Int?
+  assessmentDate            DateTime                 @db.Date
+  score                     Decimal?                 @db.Decimal(5, 2)
+  metrics                   Json?
+  coachComment              String
+  recommendation            String?
+  nextAssessmentDate        DateTime?                @db.Date
+  createdAt                 DateTime                 @default(now())
+  classRegistration         ClassRegistration?       @relation(fields: [classRegistrationId], references: [id])
+  coach                     Coach                    @relation(fields: [coachId], references: [userId])
+  member                    Member                   @relation(fields: [memberId], references: [userId])
+  privateEnrollment         PrivateCourseEnrollment? @relation(fields: [privateEnrollmentId], references: [id])
+  classSession              ClassSession?            @relation(fields: [classSessionId], references: [id])
+  privateCourseAttendance   PrivateCourseAttendance? @relation(fields: [privateCourseAttendanceId], references: [id])
+  metricValues              AssessmentMetricValue[]
+
+  @@unique([classSessionId, memberId])
+  @@unique([privateCourseAttendanceId, memberId])
+  @@index([memberId, assessmentDate])
+  @@index([coachId, assessmentDate])
+}
+
+model AssessmentMetricDefinition {
+  id           Int                       @id @default(autoincrement())
+  sportId      Int
+  code         String                    @db.VarChar(50)
+  name         String                    @db.VarChar(120)
+  unit         String                    @db.VarChar(30)
+  minValue     Decimal                   @db.Decimal(10, 2)
+  maxValue     Decimal                   @db.Decimal(10, 2)
+  direction    AssessmentMetricDirection @default(HIGHER_IS_BETTER)
+  isRequired   Boolean                   @default(true)
+  isActive     Boolean                   @default(true)
+  displayOrder Int                       @default(0)
+  createdAt    DateTime                  @default(now())
+  updatedAt    DateTime                  @updatedAt
+  sport        Sport                     @relation(fields: [sportId], references: [id], onDelete: Restrict)
+  values       AssessmentMetricValue[]
+
+  @@unique([sportId, code])
+  @@index([sportId, isActive, displayOrder])
+}
+
+model AssessmentMetricValue {
+  id           Int                        @id @default(autoincrement())
+  assessmentId Int
+  definitionId Int
+  value        Decimal                    @db.Decimal(10, 2)
+  assessment   ProgressAssessment         @relation(fields: [assessmentId], references: [id], onDelete: Cascade)
+  definition   AssessmentMetricDefinition @relation(fields: [definitionId], references: [id], onDelete: Restrict)
+
+  @@unique([assessmentId, definitionId])
+  @@index([definitionId])
+}
+
+enum SubscriptionStatus {
+  PENDING_PAYMENT
+  ACTIVE
+  CANCELLED
+  REFUNDED
+}
+
+enum CheckInMethod {
+  MANUAL
+}
+
+enum UserStatus {
+  ACTIVE
+  LOCKED
+  INACTIVE
+}
+
+enum CoachStatus {
+  ACTIVE
+  INACTIVE
+  ON_LEAVE
+}
+
+enum ClassStatus {
+  DRAFT
+  OPEN
+  CLOSED
+  CANCELLED
+  IN_PROGRESS
+  COMPLETED
+}
+
+// note: FR-67 trạng thái ca làm (giờ vào/ra nằm ở cột clockInAt/clockOutAt)
+enum StaffShiftStatus {
+  SCHEDULED
+  CANCELLED
+}
+
+// note: FR-67 trạng thái yêu cầu sửa chấm công
+enum TimeClockAdjustmentStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum SessionStatus {
+  SCHEDULED
+  COMPLETED
+  CANCELLED
+}
+
+enum CoachAbsenceStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum RoomStatus {
+  AVAILABLE
+  MAINTENANCE
+  INACTIVE
+}
+
+enum RegistrationStatus {
+  PENDING_PAYMENT
+  CONFIRMED
+  CANCELLED
+  REFUNDED
+}
+
+enum WaitlistStatus {
+  WAITING
+  OFFERED
+  ACCEPTED
+  EXPIRED
+  CANCELLED
+}
+
+enum WaitlistInvitationStatus {
+  OFFERED
+  ACCEPTED
+  DECLINED
+  EXPIRED
+  PAYMENT_FAILED
+  PAYMENT_EXPIRED
+  FULFILLED
+}
+
+enum AttendanceStatus {
+  PRESENT
+  ABSENT
+  LATE
+  EXCUSED
+}
+
+enum CourseStatus {
+  DRAFT
+  ACTIVE
+  INACTIVE
+  ARCHIVED
+}
+
+enum AvailabilityStatus {
+  AVAILABLE
+  UNAVAILABLE
+}
+
+enum AvailabilitySubmissionStatus {
+  DRAFT
+  SUBMITTED
+  APPROVED
+  REJECTED
+}
+
+enum AvailabilityChangeStatus {
+  SUBMITTED
+  APPROVED
+  REJECTED
+}
+
+enum EnrollmentStatus {
+  PENDING_PAYMENT
+  ACTIVE
+  COMPLETED
+  EXPIRED
+  CANCELLED
+  REFUNDED
+}
+
+enum ScheduleStatus {
+  ACTIVE
+  PAUSED
+  CANCELLED
+}
+
+enum PrivateCourseOccurrenceAction {
+  CANCELLED
+  RESCHEDULED
+}
+
+enum Priority {
+  LOW
+  MEDIUM
+  HIGH
+  URGENT
+}
+
+enum RequestStatus {
+  OPEN
+  ASSIGNED
+  IN_PROGRESS
+  RESOLVED
+  CLOSED
+  CANCELLED
+}
+
+enum AssignmentStatus {
+  ACTIVE
+  COMPLETED
+  CANCELLED
+}
+
+enum OrderStatus {
+  CART
+  PENDING_PAYMENT
+  PAID
+  EXPIRED
+  CANCELLED
+  REFUNDED
+  PARTIALLY_REFUNDED
+}
+
+enum OrderItemType {
+  GROUP_CLASS
+  PRIVATE_COURSE
+  MEMBERSHIP
+  WALLET_TOP_UP
+}
+
+enum DiscountType {
+  PERCENTAGE
+  FIXED_AMOUNT
+}
+
+enum PromoScope {
+  ALL
+  GROUP_CLASS
+  PRIVATE_COURSE
+  MEMBERSHIP
+}
+
+enum PromotionStatus {
+  DRAFT
+  ACTIVE
+  INACTIVE
+  EXPIRED
+}
+
+enum PromotionReservationStatus {
+  ACTIVE
+  CONSUMED
+  RELEASED
+}
+
+enum AssessmentMetricDirection {
+  HIGHER_IS_BETTER
+  LOWER_IS_BETTER
+}
+
+enum PaymentChannel {
+  ONLINE
+  COUNTER
+  WALLET
+}
+
+enum WalletTransactionType {
+  TOP_UP_CREDIT
+  REFUND_CREDIT
+  ORDER_DEBIT
+  ORDER_DEBIT_REVERSAL
+}
+
+enum PaymentStatus {
+  PENDING
+  SUCCESS
+  FAILED
+  CANCELLED
+  PARTIALLY_REFUNDED
+  REFUNDED
+}
+
+enum TransactionStatus {
+  PENDING
+  SUCCESS
+  FAILED
+  CANCELLED
+}
+
+enum AdjustmentType {
+  REFUND
+  SURCHARGE
+  DISCOUNT
+  CORRECTION
+}
+
+enum RefundStatus {
+  REQUESTED
+  UNDER_REVIEW
+  APPROVED
+  REJECTED
+  COMPLETED
+  CANCELLED
+}
+
+enum PlanStatus {
+  DRAFT
+  ACTIVE
+  INACTIVE
+  ARCHIVED
+}
+
+enum PlanAssignmentStatus {
+  ACTIVE
+  COMPLETED
+  CANCELLED
+}
+
