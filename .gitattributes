@@ -1,0 +1,15 @@
+# Chuẩn hóa xuống dòng: luôn lưu LF trong repo và khi checkout (kể cả trên Windows)
+* text=auto eol=lf
+
+# File nhị phân: không chuyển đổi xuống dòng
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.gif binary
+*.ico binary
+*.ttf binary
+*.woff binary
+*.woff2 binary
+*.pdf binary
+*.xlsx binary
