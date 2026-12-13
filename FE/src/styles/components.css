@@ -230,7 +230,9 @@ tr.clickable { cursor: pointer; }
 .toast button:hover { color: var(--ink); background: var(--canvas); }
 
 /* ============ Empty / loading ============ */
-.empty { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 16px; padding: 48px 24px; color: var(--muted); }
+.empty { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 12px; padding: 48px 24px; color: var(--muted); }
+/* Icon – tiêu đề – mô tả cách đều 12px; nút hành động tách xa hơn (20px) */
+.empty > :not(.empty-icon, h3, p) { margin-top: 8px; }
 .empty-icon { width: 48px; height: 48px; border-radius: 15px; display: grid; place-items: center; background: var(--primary-50); color: var(--primary); }
 /* Thẻ mô tả: viền trái đậm, bo tròn (dùng chung các trang chi tiết) */
 /* Khối mô tả lớn (thẻ Giới thiệu): cùng viền trái đậm như .desc-card */

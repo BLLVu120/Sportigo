@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowRight, CalendarDays, ChevronLeft, ChevronRight, Clock, Dumbbell, Pause, Play, Trophy, UserRound, Users } from 'lucide-react'
-import { Chip } from '@/components/ui'
+import { Chip, Empty } from '@/components/ui'
 import { useApi, useAutoAdvance } from '@/lib/hooks'
 import { IMG, coachImage, sportImage } from '@/lib/images'
 import { dateLong, money, number, time } from '@/lib/format'
@@ -15,13 +15,6 @@ const HERO = {
   subtitle: 'Lớp nhóm theo trình độ, huấn luyện 1–1 cùng HLV giàu kinh nghiệm và đánh giá tiến bộ định kỳ cho mọi môn thể thao.',
   image: IMG.heroes[0],
 }
-
-/** Hiện khi chưa có lớp nhóm đang mở */
-const PLACEHOLDER_CLASSES = [
-  { eyebrow: 'Bơi lội', subtitle: 'Bể bơi tiêu chuẩn, lộ trình từ làm quen nước đến thi đấu.' },
-  { eyebrow: 'Tennis', subtitle: 'Lớp nhóm theo trình độ và huấn luyện 1–1 cùng HLV giàu kinh nghiệm.' },
-  { eyebrow: 'Bóng rổ', subtitle: 'Giáo án kỹ thuật – thể lực – chiến thuật cho mọi lứa tuổi.' },
-]
 
 /** Rooms không có ảnh riêng: chọn ảnh minh họa theo tên phòng/sân */
 const FACILITY_IMAGE_RULES: [RegExp, number][] = [
@@ -150,16 +143,7 @@ function Classes({ data, loading }: { data?: LandingData; loading: boolean }) {
             })}
           </div>
         ) : (
-          <div className="class-grid">
-            {PLACEHOLDER_CLASSES.map((s, i) => (
-              <Link key={i} to="/classes" className={`class-card ${i === 0 ? 'is-feature' : ''}`}>
-                <img src={sportImage(s.eyebrow, i)} alt="" loading="lazy" />
-                <div className="class-card-shade" />
-                <div className="class-card-top"><Chip tone="ink">{s.eyebrow}</Chip></div>
-                <div className="class-card-body"><h3>Lớp {s.eyebrow.toLowerCase()} theo trình độ</h3><p className="class-card-desc">{s.subtitle}</p><div className="class-card-foot"><span className="class-coach">Lịch khai giảng sắp công bố</span><ArrowRight /></div></div>
-              </Link>
-            ))}
-          </div>
+          <Empty icon={<CalendarDays />} title="Chưa có lớp nhóm đang mở đăng ký">Lịch khai giảng mới sẽ được công bố tại đây. Bạn có thể xem toàn bộ danh sách lớp hoặc quay lại sau.</Empty>
         )}
 
         {privates.length > 0 && (
@@ -230,12 +214,9 @@ function Plans() {
 }
 
 /* ------------------------------ Coaches ------------------------------ */
-const FALLBACK_COACHES: LandingCoach[] = ['Bơi lội', 'Thể hình', 'Boxing', 'Tennis', 'Yoga', 'Bóng đá'].map((sport, i) => ({
-  userId: -i - 1, bio: `Đội ngũ huấn luyện ${sport.toLowerCase()} sẽ được cập nhật tại đây.`, user: { id: -i - 1, displayName: `Huấn luyện viên ${sport}` }, coachSports: [{ sport: { id: i, name: sport } }],
-}))
-
-function Coaches({ data }: { data?: LandingData }) {
-  const coaches = data?.coaches?.length ? data.coaches : FALLBACK_COACHES
+function Coaches({ data, loading }: { data?: LandingData; loading: boolean }) {
+  const coaches: LandingCoach[] = data?.coaches ?? []
+  const hasCoaches = !loading && coaches.length > 0
   const pages = Math.max(1, coaches.length - 2)
   const [paused, setPaused] = useState(false)
   const [hovering, setHovering] = useState(false)
@@ -252,12 +233,17 @@ function Coaches({ data }: { data?: LandingData }) {
             <span className="eyebrow">Huấn luyện viên</span>
             <h2 id="coach-title" className="section-title">Đồng hành bởi những người hiểu bạn</h2>
           </div>
-          <div className="row">
+          {hasCoaches && <div className="row">
             <button type="button" className="round-btn" onClick={prev} aria-label="Huấn luyện viên trước"><ChevronLeft /></button>
             <button type="button" className="round-btn" onClick={() => setPaused((p) => !p)} disabled={reduced} aria-pressed={stopped} aria-label={stopped ? 'Tiếp tục tự chuyển' : 'Tạm dừng tự chuyển'}>{stopped ? <Play /> : <Pause />}</button>
             <button type="button" className="round-btn" onClick={next} aria-label="Huấn luyện viên tiếp theo"><ChevronRight /></button>
-          </div>
+          </div>}
         </div>
+        {loading ? (
+          <div className="coach-viewport"><div className="coach-track">{[0, 1, 2].map((i) => <div key={i} className="coach-card skeleton" style={{ height: 460 }} />)}</div></div>
+        ) : !hasCoaches ? (
+          <Empty icon={<UserRound />} title="Đội ngũ huấn luyện viên đang được cập nhật">Sportigo sẽ sớm giới thiệu các huấn luyện viên tại đây. Trong lúc chờ, bạn có thể khám phá các lớp nhóm đang mở.</Empty>
+        ) : (<>
         <div className="coach-viewport" aria-roledescription="carousel" aria-label="Danh sách huấn luyện viên">
           <div ref={trackRef} className="coach-track" style={{ ['--i' as string]: index }}>
             {coaches.map((coach, i) => (
@@ -277,6 +263,7 @@ function Coaches({ data }: { data?: LandingData }) {
         <div className="coach-dots" role="tablist" aria-label="Chọn nhóm huấn luyện viên">
           {Array.from({ length: pages }).map((_, i) => <button key={i} type="button" role="tab" aria-selected={i === index} aria-label={`Nhóm ${i + 1}`} className={i === index ? 'is-active' : ''} onClick={() => setIndex(i)} />)}
         </div>
+        </>)}
       </div>
     </section>
   )
@@ -312,7 +299,7 @@ export default function Landing() {
       <Facilities data={data} />
       <Classes data={data} loading={isLoading} />
       <Plans />
-      <Coaches data={data} />
+      <Coaches data={data} loading={isLoading} />
       <CtaBand data={data} />
     </>
   )
