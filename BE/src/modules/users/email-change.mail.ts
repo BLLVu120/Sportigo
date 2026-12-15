@@ -5,7 +5,7 @@ import { sendEmail } from '../auth/email.service.js'
 const escapeHtml = (value: string) =>
   value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&#039;')
 
-// FR-05: gửi OTP tới EMAIL MỚI để chứng minh người dùng thật sự sở hữu địa chỉ đó
+// Gửi OTP tới EMAIL MỚI để chứng minh người dùng thật sự sở hữu địa chỉ đó
 export async function sendEmailChangeCode(input: { email: string; displayName: string; code: string }) {
   // note: môi trường dev in OTP ra console giống module auth để test không cần hộp thư thật
   if (env.NODE_ENV !== 'production') console.info('[email:development] Change email to ' + input.email + ' with OTP: ' + input.code)

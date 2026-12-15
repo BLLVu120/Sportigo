@@ -8,20 +8,20 @@ export const getMyRegistrations: RequestHandler = async (req, res) => {
   res.status(200).json({ success: true, data: result })
 }
 
-// GET /api/bookings/classes (FR-21)
+// GET /api/bookings/classes
 export const getPublicClasses: RequestHandler = async (req, res) => {
   const result = await bookingService.getPublicClasses(req.query)
   res.status(200).json({ success: true, data: result })
 }
 
-// GET /api/bookings/classes/:id (FR-22)
+// GET /api/bookings/classes/:id
 export const getClassDetail: RequestHandler = async (req, res) => {
   const classId = Number(req.params.id)
   const detail = await bookingService.getClassDetail(classId)
   res.status(200).json({ success: true, data: detail })
 }
 
-// POST /api/bookings/classes/:id/register (FR-23, FR-24)
+// POST /api/bookings/classes/:id/register
 export const registerClass: RequestHandler = async (req, res) => {
   const classId = Number(req.params.id)
   const { id: memberId } = getAuthUser(req)
@@ -50,7 +50,7 @@ export const registerClassOnBehalf: RequestHandler = async (req, res) => {
   })
 }
 
-// POST /api/class-registrations/:id/cancel (FR-28)
+// POST /api/class-registrations/:id/cancel
 export const cancelRegistration: RequestHandler = async (req, res) => {
   const registrationId = Number(req.params.id)
   const user = getAuthUser(req)

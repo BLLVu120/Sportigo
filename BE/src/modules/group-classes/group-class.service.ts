@@ -47,7 +47,7 @@ export class GroupClassService {
     return groupClassesCache.get()
   }
 
-  // FR-15: Tạo lớp nhóm (Mặc định trạng thái là DRAFT)
+  // Tạo lớp nhóm (Mặc định trạng thái là DRAFT)
   async createGroupClass(data: CreateGroupClassDto) {
     if ((data.totalSessions !== undefined || data.sessionsPerWeek !== undefined) &&
         (!Number.isSafeInteger(data.totalSessions) || !Number.isSafeInteger(data.sessionsPerWeek) ||
@@ -61,7 +61,7 @@ export class GroupClassService {
     if (data.tuitionFee < 0) {
       throw new HttpError(400, 'Học phí không được nhỏ hơn 0.', 'INVALID_TUITION_FEE')
     }
-    // BR-09: mở đăng ký < đóng đăng ký ≤ ngày bắt đầu ≤ ngày kết thúc
+    // Mở đăng ký < đóng đăng ký ≤ ngày bắt đầu ≤ ngày kết thúc
     const openAt = new Date(data.registrationOpenAt)
     const closeAt = new Date(data.registrationCloseAt)
     const startDate = new Date(data.startDate)
@@ -79,7 +79,7 @@ export class GroupClassService {
       throw new HttpError(409, 'Môn thể thao không tồn tại hoặc đã ngừng hoạt động.', 'SPORT_INACTIVE')
     }
 
-    // Kiểm tra Coach tồn tại, đang hoạt động và có chuyên môn dạy môn này (FR-16)
+    // Kiểm tra Coach tồn tại, đang hoạt động và có chuyên môn dạy môn này
     const coach = await prisma.coach.findUnique({
       where: { userId: data.coachId },
       include: { coachSports: true },
@@ -335,7 +335,7 @@ export class GroupClassService {
     groupClassesCache.invalidate()
   }
 
-  // FR-16: Phân công hoặc thay đổi Coach cho lớp nhóm
+  // Phân công hoặc thay đổi Coach cho lớp nhóm
   async assignCoach(classId: number, newCoachId: number, actorId: number) {
     const groupClass = await prisma.groupClass.findUnique({
       where: { id: classId },
@@ -380,7 +380,7 @@ export class GroupClassService {
 
     if (groupClass.coachId === newCoachId) return groupClass
     const updatedClass = await prisma.$transaction(async (tx) => {
-      // note: FR-66 chốt coach cũ cho các buổi đã diễn ra trước khi đổi coach lớp, để buổi cũ không bị tính sang coach mới
+      // note: chốt coach cũ cho các buổi đã diễn ra trước khi đổi coach lớp, để buổi cũ không bị tính sang coach mới
       await tx.classSession.updateMany({
         where: { classId, coachId: null, startsAt: { lte: new Date() } },
         data: { coachId: groupClass.coachId },

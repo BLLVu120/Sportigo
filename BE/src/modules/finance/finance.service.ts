@@ -12,7 +12,7 @@ import { refundLateVnpayPayment } from './expired-payment-refund.js'
 import { activateSubscription } from '../memberships/membership-activation.js'
 export { revenueAnalytics } from './revenue-analytics.js'
 
-// note(FR-54): định dạng tiền cho nội dung thông báo
+// note: định dạng tiền cho nội dung thông báo
 const vnd = (value: Prisma.Decimal) => `${Number(value.toFixed(0)).toLocaleString('vi-VN')} đ`
 
 type Db = Prisma.TransactionClient | PrismaClient
@@ -184,7 +184,7 @@ export async function listPromotions(user: { id: number; role: string }) {
     }))
 }
 export async function createPromotion(data: Prisma.PromotionCreateInput, actorId: number) {
-  // BR-49: audit chung transaction, ghi log thất bại thì không tạo khuyến mãi
+  // Audit chung transaction, ghi log thất bại thì không tạo khuyến mãi
   return prisma.$transaction(async (tx) => {
     const created = await tx.promotion.create({ data })
     await audit(tx, { actorId, action: 'CREATE_PROMOTION', entityType: 'Promotion', entityId: created.id, newData: created })
@@ -260,7 +260,7 @@ async function finalizePaidOrder(tx: Prisma.TransactionClient, orderId: number) 
     await tx.promotionReservation.updateMany({ where: { orderId, status: 'ACTIVE' }, data: { status: 'CONSUMED' } })
   }
   await tx.invoice.upsert({ where: { orderId }, create: { orderId, invoiceNumber: `INV-${Date.now()}-${orderId}`, subtotal: order.originalAmount, discountAmount: order.discountAmount, totalAmount: order.finalAmount }, update: {} })
-  // note(FR-54): chỉ báo lần đầu đơn chuyển sang PAID, callback VNPay lặp lại không tạo thông báo trùng
+  // note: chỉ báo lần đầu đơn chuyển sang PAID, callback VNPay lặp lại không tạo thông báo trùng
   if (order.status !== 'PAID') await notify(tx, { userIds: [order.memberId], type: NOTIFICATION_TYPES.PAYMENT_SUCCESS, title: topUpItem ? 'Nạp ví thành công' : 'Thanh toán thành công', content: topUpItem ? `Ví Sportigo đã được cộng ${vnd(order.finalAmount)} từ đơn ${order.orderNumber}.` : `Đơn ${order.orderNumber} đã được thanh toán đủ ${vnd(order.finalAmount)}. Dịch vụ của bạn đã được kích hoạt.` })
   return tx.serviceOrder.findUniqueOrThrow({ where: { id: orderId }, include: orderInclude })
 }
@@ -392,7 +392,7 @@ export async function processVnpayReturn(params: VnpayParams) {
 
 export async function payCash(orderId: number, actorId: number, receivedAmount: number, ipAddress?: string) {
   return prisma.$transaction(async (tx) => {
-    // BR-35: chỉ lễ tân đang hoạt động được ghi nhận tiền mặt
+    // Chỉ lễ tân đang hoạt động được ghi nhận tiền mặt
     const collector = await tx.user.findUnique({ where: { id: actorId }, select: { status: true, deletedAt: true, role: { select: { name: true } } } })
     if (!collector || collector.deletedAt || collector.status !== 'ACTIVE' || collector.role.name !== 'RECEPTIONIST') {
       throw new HttpError(403, 'Chỉ nhân viên lễ tân đang hoạt động được phép ghi nhận thanh toán tiền mặt tại quầy', 'CASH_COLLECTOR_NOT_ALLOWED')
@@ -531,7 +531,7 @@ export async function listMyRefunds(memberId: number) {
 }
 export async function reviewRefund(id: number, decision: 'REVIEW' | 'APPROVE' | 'REJECT', note: string, actorId: number, approvedAmount?: number) {
   const current = await prisma.refundRequest.findUnique({ where: { id } }); if (!current) throw new HttpError(404, 'Không tìm thấy yêu cầu hoàn tiền', 'REFUND_NOT_FOUND')
-  // BR-40: REQUESTED → UNDER_REVIEW → APPROVED/REJECTED, không bỏ qua bước xét duyệt
+  // REQUESTED → UNDER_REVIEW → APPROVED/REJECTED, không bỏ qua bước xét duyệt
   const allowed = decision === 'REVIEW' ? current.status === 'REQUESTED' : current.status === 'UNDER_REVIEW'
   if (!allowed) throw new HttpError(409, 'Trạng thái hoàn tiền không cho phép thao tác này', 'INVALID_REFUND_TRANSITION')
   const status = decision === 'REVIEW' ? 'UNDER_REVIEW' : decision === 'APPROVE' ? 'APPROVED' : 'REJECTED'
@@ -543,7 +543,7 @@ export async function reviewRefund(id: number, decision: 'REVIEW' | 'APPROVE' | 
     await audit(tx, { actorId, action: `${decision}_REFUND`, entityType: 'RefundRequest', entityId: id, oldData: current, newData: row })
     return row
   })
-  // note(FR-54): báo Member khi yêu cầu hoàn tiền được duyệt hoặc bị từ chối (bước REVIEW chỉ là nội bộ)
+  // note: báo Member khi yêu cầu hoàn tiền được duyệt hoặc bị từ chối (bước REVIEW chỉ là nội bộ)
   if (decision !== 'REVIEW') await notify(prisma, { userIds: [current.memberId], type: NOTIFICATION_TYPES.REFUND, title: decision === 'APPROVE' ? 'Yêu cầu hoàn tiền đã được duyệt' : 'Yêu cầu hoàn tiền bị từ chối', content: decision === 'APPROVE' ? `Yêu cầu hoàn tiền #${id} được duyệt ${vnd(updated.approvedAmount ?? current.requestedAmount)}. Tiền sẽ được cộng vào ví khi hoàn tất.` : `Yêu cầu hoàn tiền #${id} bị từ chối. Ghi chú: ${note}` })
   return updated
 }
@@ -589,7 +589,7 @@ export async function completeRefund(id: number, actorId: number, ipAddress?: st
     await tx.serviceOrder.update({ where: { id: request.orderItem.orderId }, data: { status: orderFullyRefunded ? 'REFUNDED' : 'PARTIALLY_REFUNDED' } })
     const completed = await tx.refundRequest.update({ where: { id }, data: { status: 'COMPLETED', completedAt: new Date() }, include: { orderItem: true, adjustments: true } })
     await audit(tx, { actorId, action: 'COMPLETE_REFUND_TO_WALLET', entityType: 'RefundRequest', entityId: id, newData: { amount: approved.toString(), walletBalance: after.toString() }, ipAddress })
-    // note(FR-54): cùng transaction với cộng ví → không có thông báo nếu cộng ví thất bại
+    // note: cùng transaction với cộng ví → không có thông báo nếu cộng ví thất bại
     await notify(tx, { userIds: [request.memberId], type: NOTIFICATION_TYPES.REFUND, title: 'Đã hoàn tiền vào ví', content: `Yêu cầu hoàn tiền #${id} đã hoàn tất, ${vnd(approved)} đã được cộng vào ví Sportigo.` })
     return completed
   }

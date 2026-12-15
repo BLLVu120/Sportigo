@@ -88,6 +88,7 @@ const ManagerPromotions = named(mFin, 'ManagerPromotions')
 const ManagerAudit = named(mFin, 'ManagerAudit')
 const mContent = () => import('@/pages/manager/ManagerContent')
 const ManagerDisputes = named(mContent, 'ManagerDisputes')
+const ManagerLandingFacilities = named(mContent, 'ManagerLandingFacilities')
 
 const page = (el: ReactNode) => <Suspense fallback={<Loading />}>{el}</Suspense>
 
@@ -194,6 +195,7 @@ export default function App() {
         <Route path="promotions" element={page(<ManagerPromotions />)} />
         <Route path="audit" element={page(<ManagerAudit />)} />
         <Route path="disputes" element={page(<ManagerDisputes />)} />
+        <Route path="landing-facilities" element={page(<ManagerLandingFacilities />)} />
         {commonRoutes('/manager', true)}
       </Route>
 

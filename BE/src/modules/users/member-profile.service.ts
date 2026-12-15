@@ -67,7 +67,6 @@ function toAssessments(member: Member) {
   }))
 }
 
-// FR-10
 export async function getMemberProfile(actor: AuthUser, memberId: number) {
   const isCoach = actor.role === 'COACH'
   // note: Lễ tân chỉ cần thông tin liên hệ để hỗ trợ tại quầy; không xem lớp/khóa và đánh giá

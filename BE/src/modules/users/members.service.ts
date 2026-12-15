@@ -17,7 +17,6 @@ const isMemberCodeClash = (error: unknown) =>
   error.code === 'P2002' &&
   String(error.meta?.target ?? '').includes('memberCode')
 
-// FR-08
 export async function createMember(actor: AuthUser, input: CreateMemberInput, ipAddress?: string) {
   const existing = await findUserByEmailOrPhone(input.email, input.phone)
   if (existing) {

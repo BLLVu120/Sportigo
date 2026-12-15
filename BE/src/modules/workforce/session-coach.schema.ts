@@ -1,6 +1,6 @@
 import { z } from 'zod'
 
-// FR-66: kiểm tra đầu vào API dạy thay / coach vắng
+// Kiểm tra đầu vào API dạy thay / coach vắng
 const dateText = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Ngày phải có dạng YYYY-MM-DD')
 const reason = z.string().trim().min(3, 'Lý do tối thiểu 3 ký tự').max(300)
 

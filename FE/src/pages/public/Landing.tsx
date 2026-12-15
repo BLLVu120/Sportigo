@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { ArrowRight, CalendarDays, ChevronLeft, ChevronRight, Clock, Dumbbell, Pause, Play, Trophy, UserRound, Users } from 'lucide-react'
 import { Chip, Empty } from '@/components/ui'
 import { useApi, useAutoAdvance } from '@/lib/hooks'
-import { IMG, coachImage, sportImage } from '@/lib/images'
+import { IMG, coachImage, facilityImage, sportImage } from '@/lib/images'
 import { dateLong, money, number, time } from '@/lib/format'
 import type { LandingCoach, LandingData, MembershipPlan } from './landing-types'
 import { PlanCard } from './Memberships'
@@ -15,13 +15,6 @@ const HERO = {
   subtitle: 'Lớp nhóm theo trình độ, huấn luyện 1–1 cùng HLV giàu kinh nghiệm và đánh giá tiến bộ định kỳ cho mọi môn thể thao.',
   image: IMG.heroes[0],
 }
-
-/** Rooms không có ảnh riêng: chọn ảnh minh họa theo tên phòng/sân */
-const FACILITY_IMAGE_RULES: [RegExp, number][] = [
-  [/bơi|hồ|pool/i, 0], [/gym|thể lực|tạ|cardio/i, 1], [/bóng|rổ|court|đa năng/i, 2],
-  [/yoga|studio|múa|aerobic/i, 3], [/tennis|cầu lông|pickleball/i, 4], [/võ|boxing|đấu/i, 5],
-]
-const facilityImage = (name: string, i: number) => IMG.facilities[FACILITY_IMAGE_RULES.find(([re]) => re.test(name))?.[1] ?? i % IMG.facilities.length]
 
 function useLanding() {
   return useApi<LandingData>('/public/landing')
@@ -66,11 +59,7 @@ function Hero({ data }: { data?: LandingData }) {
 
 /* ------------------------------ Facilities ------------------------------ */
 function Facilities({ data }: { data?: LandingData }) {
-  const items = (data?.facilities ?? []).map((f, i) => ({
-    name: f.name,
-    description: [`Sức chứa ${f.capacity} người`, f.location].filter(Boolean).join(' · '),
-    image: facilityImage(f.name, i),
-  }))
+  const items = (data?.facilities ?? []).map((f) => ({ name: f.name, description: f.description, image: facilityImage(f.name, f.id, f.imageUrl) }))
   if (!items.length) return null
   const loop = [...items, ...items]
   return (

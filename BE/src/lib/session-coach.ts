@@ -1,6 +1,6 @@
 import type { Prisma } from '@prisma/client'
 
-// FR-66: quy ước "coach dạy thực tế" của một buổi lớp nhóm.
+// Quy ước "coach dạy thực tế" của một buổi lớp nhóm.
 // note: ClassSession.coachId NULL nghĩa là buổi theo coach hiện tại của lớp; có giá trị là coach đã chốt hoặc người dạy thay
 
 type SessionWithCoach = { coachId: number | null; groupClass: { coachId: number } | null }

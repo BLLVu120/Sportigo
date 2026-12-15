@@ -84,7 +84,7 @@ const authErrors = {
     code: 'UNAUTHENTICATED',
     message: 'Bạn cần đăng nhập để tiếp tục',
   }),
-  '403': error('Sai role hoặc không phụ trách dữ liệu (BR-06)', {
+  '403': error('Sai role hoặc không phụ trách dữ liệu', {
     code: 'FORBIDDEN',
     message: FORBIDDEN_MESSAGE,
   }),
@@ -174,7 +174,7 @@ const assessmentExample = {
   },
 }
 
-const duplicateItemOrder = error('Trùng tuần/buổi/thứ tự (BR-45)', {
+const duplicateItemOrder = error('Trùng tuần/buổi/thứ tự', {
   code: 'DUPLICATE_ITEM_ORDER',
   message: BR_MESSAGES.BR45,
 })
@@ -183,7 +183,7 @@ export const trainingPaths = {
   '/class-sessions/{id}/attendance': {
     get: {
       tags: ['Training – Điểm danh'],
-      summary: 'FR-47: Học viên CONFIRMED của buổi kèm trạng thái điểm danh',
+      summary: 'Học viên CONFIRMED của buổi kèm trạng thái điểm danh',
       description:
         'Coach phụ trách lớp. attendance = null nếu chưa điểm danh.',
       security,
@@ -223,10 +223,10 @@ export const trainingPaths = {
     },
     put: {
       tags: ['Training – Điểm danh'],
-      summary: 'FR-47: Coach điểm danh hàng loạt cho một buổi học',
+      summary: 'Coach điểm danh hàng loạt cho một buổi học',
       description:
-        'Chỉ Coach phụ trách lớp. Upsert theo cặp registration–session (BR-43), ' +
-        'chỉ nhận registration CONFIRMED của đúng lớp (BR-42). Toàn bộ chạy trong một transaction.',
+        'Chỉ Coach phụ trách lớp. Upsert theo cặp registration–session, ' +
+        'chỉ nhận registration CONFIRMED của đúng lớp. Toàn bộ chạy trong một transaction.',
       security,
       parameters: [pathId('ID buổi học (ClassSession)')],
       requestBody: jsonBody(markAttendanceSchema, {
@@ -253,12 +253,12 @@ export const trainingPaths = {
         }),
         ...authErrors,
         '404': error('Không tìm thấy buổi học'),
-        '409': error('Buổi đã hủy, chưa bắt đầu hoặc quá hạn sửa (BR-43)', {
+        '409': error('Buổi đã hủy, chưa bắt đầu hoặc quá hạn sửa', {
           code: 'ATTENDANCE_LOCKED',
           message: BR_MESSAGES.BR43,
         }),
         '422': error(
-          'Sai dữ liệu, hoặc registration không CONFIRMED/không thuộc lớp (BR-42)',
+          'Sai dữ liệu, hoặc registration không CONFIRMED/không thuộc lớp',
           {
             code: 'REGISTRATION_NOT_ELIGIBLE',
             message: BR_MESSAGES.BR42,
@@ -271,7 +271,7 @@ export const trainingPaths = {
   '/attendance': {
     get: {
       tags: ['Training – Điểm danh'],
-      summary: 'FR-48: Lịch sử điểm danh (phân trang)',
+      summary: 'Lịch sử điểm danh (phân trang)',
       description:
         'MEMBER chỉ thấy của mình (memberId gửi lên bị bỏ qua); COACH chỉ thấy lớp mình phụ trách; ' +
         'CENTER_MANAGER lọc tự do (toàn trung tâm). Sắp xếp theo thời gian buổi học giảm dần; from/to so với startsAt của buổi.',
@@ -416,7 +416,7 @@ export const trainingPaths = {
   '/workout-plans': {
     get: {
       tags: ['Training – Giáo án'],
-      summary: 'FR-49: Danh sách giáo án (phân trang)',
+      summary: 'Danh sách giáo án (phân trang)',
       description:
         'CENTER_MANAGER xem mọi môn. COACH chỉ xem giáo án thuộc môn được phân công; search tìm theo tên, không phân biệt hoa thường.',
       security,
@@ -452,9 +452,9 @@ export const trainingPaths = {
     },
     post: {
       tags: ['Training – Giáo án'],
-      summary: 'FR-49: Coach tạo giáo án dùng chung theo môn',
+      summary: 'Coach tạo giáo án dùng chung theo môn',
       description:
-        'Giáo án gắn đúng một môn đang hoạt động (BR-44), trạng thái khởi tạo là DRAFT. COACH chỉ được tạo cho môn mình được phân công.',
+        'Giáo án gắn đúng một môn đang hoạt động, trạng thái khởi tạo là DRAFT. COACH chỉ được tạo cho môn mình được phân công.',
       security,
       requestBody: jsonBody(createPlanSchema, {
         sportId: 1,
@@ -479,7 +479,7 @@ export const trainingPaths = {
   '/workout-plans/{id}': {
     get: {
       tags: ['Training – Giáo án'],
-      summary: 'FR-49: Chi tiết giáo án kèm các mục (tuần → buổi → thứ tự)',
+      summary: 'Chi tiết giáo án kèm các mục (tuần → buổi → thứ tự)',
       description: 'COACH chỉ được xem giáo án thuộc môn mình được phân công; CENTER_MANAGER xem tất cả.',
       security,
       parameters: [pathId('ID giáo án')],
@@ -495,9 +495,9 @@ export const trainingPaths = {
     },
     patch: {
       tags: ['Training – Giáo án'],
-      summary: 'FR-49: Cập nhật giáo án (mọi Coach)',
+      summary: 'Cập nhật giáo án (mọi Coach)',
       description:
-        'Không đổi được sportId nếu giáo án đã từng được gán (BR-44). Đổi trạng thái dùng PATCH /status.',
+        'Không đổi được sportId nếu giáo án đã từng được gán. Đổi trạng thái dùng PATCH /status.',
       security,
       parameters: [pathId('ID giáo án')],
       requestBody: jsonBody(updatePlanSchema, {
@@ -517,7 +517,7 @@ export const trainingPaths = {
     },
     delete: {
       tags: ['Training – Giáo án'],
-      summary: 'FR-49: Xóa mềm giáo án (chuyển INACTIVE, không xóa cứng)',
+      summary: 'Xóa mềm giáo án (chuyển INACTIVE, không xóa cứng)',
       security,
       parameters: [pathId('ID giáo án')],
       responses: {
@@ -530,7 +530,7 @@ export const trainingPaths = {
   '/workout-plans/{id}/status': {
     patch: {
       tags: ['Training – Giáo án'],
-      summary: 'FR-49: Đổi trạng thái DRAFT/ACTIVE/INACTIVE',
+      summary: 'Đổi trạng thái DRAFT/ACTIVE/INACTIVE',
       description: 'Chỉ kích hoạt (ACTIVE) khi giáo án có ít nhất một mục.',
       security,
       parameters: [pathId('ID giáo án')],
@@ -549,7 +549,7 @@ export const trainingPaths = {
   '/workout-plans/{id}/items': {
     get: {
       tags: ['Training – Giáo án'],
-      summary: 'FR-50: Các mục của giáo án (tuần → buổi → thứ tự)',
+      summary: 'Các mục của giáo án (tuần → buổi → thứ tự)',
       security,
       parameters: [pathId('ID giáo án')],
       responses: {
@@ -561,9 +561,9 @@ export const trainingPaths = {
     },
     post: {
       tags: ['Training – Giáo án'],
-      summary: 'FR-50: Thêm mục vào giáo án (COACH)',
+      summary: 'Thêm mục vào giáo án (COACH)',
       description:
-        'Bỏ trống itemOrder thì mục được xếp cuối tuần/buổi. Trùng (tuần, buổi, thứ tự) trả 409 (BR-45). ' +
+        'Bỏ trống itemOrder thì mục được xếp cuối tuần/buổi. Trùng (tuần, buổi, thứ tự) trả 409. ' +
         'weekNumber không được vượt durationWeeks của giáo án.',
       security,
       parameters: [pathId('ID giáo án')],
@@ -587,7 +587,7 @@ export const trainingPaths = {
   '/workout-plans/{id}/items/reorder': {
     patch: {
       tags: ['Training – Giáo án'],
-      summary: 'FR-50: Sắp xếp lại thứ tự các mục trong cùng tuần/buổi',
+      summary: 'Sắp xếp lại thứ tự các mục trong cùng tuần/buổi',
       description:
         'Gửi đủ tất cả mục của một tuần/buổi; itemOrder phải là 1..n liên tục. Chạy trong một transaction.',
       security,
@@ -613,7 +613,7 @@ export const trainingPaths = {
   '/workout-plans/{id}/items/{itemId}': {
     patch: {
       tags: ['Training – Giáo án'],
-      summary: 'FR-50: Sửa mục giáo án (COACH)',
+      summary: 'Sửa mục giáo án (COACH)',
       security,
       parameters: [pathId('ID giáo án'), pathId('ID mục giáo án', 'itemId')],
       requestBody: jsonBody(updateItemSchema, {
@@ -630,7 +630,7 @@ export const trainingPaths = {
     },
     delete: {
       tags: ['Training – Giáo án'],
-      summary: 'FR-50: Xóa mục giáo án và đánh lại thứ tự liên tục',
+      summary: 'Xóa mục giáo án và đánh lại thứ tự liên tục',
       description: 'Không xóa được mục cuối cùng của giáo án đang ACTIVE.',
       security,
       parameters: [pathId('ID giáo án'), pathId('ID mục giáo án', 'itemId')],
@@ -648,7 +648,7 @@ export const trainingPaths = {
   '/private-enrollments/{id}/plans': {
     get: {
       tags: ['Training – Giáo án'],
-      summary: 'FR-51: Các giáo án đã gán cho khóa 1-1',
+      summary: 'Các giáo án đã gán cho khóa 1-1',
       description:
         'Coach phụ trách enrollment, Member chủ enrollment hoặc Center Manager.',
       security,
@@ -662,9 +662,9 @@ export const trainingPaths = {
     },
     post: {
       tags: ['Training – Giáo án'],
-      summary: 'FR-51: Coach gán giáo án đúng môn cho khóa 1-1',
+      summary: 'Coach gán giáo án đúng môn cho khóa 1-1',
       description:
-        'Coach phải phụ trách enrollment và enrollment phải ACTIVE. Giáo án phải ACTIVE và cùng môn (BR-44). ' +
+        'Coach phải phụ trách enrollment và enrollment phải ACTIVE. Giáo án phải ACTIVE và cùng môn. ' +
         'Một khóa có thể có nhiều giáo án; gán trùng giáo án đang ACTIVE trả 409, gán lại giáo án đã kết thúc thì kích hoạt lại.',
       security,
       parameters: [pathId('ID enrollment (PrivateCourseEnrollment)')],
@@ -677,7 +677,7 @@ export const trainingPaths = {
           code: 'PLAN_ALREADY_ASSIGNED',
           message: 'Giáo án này đang được gán cho khóa học',
         }),
-        '422': error('Giáo án sai môn hoặc chưa ACTIVE (BR-44)', {
+        '422': error('Giáo án sai môn hoặc chưa ACTIVE', {
           code: 'PLAN_NOT_ASSIGNABLE',
           message: BR_MESSAGES.BR44,
         }),
@@ -687,7 +687,7 @@ export const trainingPaths = {
   '/progress-assessments': {
     get: {
       tags: ['Training – Đánh giá tiến độ'],
-      summary: 'FR-52: Danh sách đánh giá tiến độ (phân trang)',
+      summary: 'Danh sách đánh giá tiến độ (phân trang)',
       description:
         'COACH chỉ thấy các đánh giá do chính mình ghi; CENTER_MANAGER thấy tất cả. Sắp theo ngày đánh giá giảm dần.',
       security,
@@ -708,7 +708,7 @@ export const trainingPaths = {
     },
     post: {
       tags: ['Training – Đánh giá tiến độ'],
-      summary: 'FR-52: Coach ghi đánh giá tiến độ cho học viên mình phụ trách',
+      summary: 'Coach ghi đánh giá tiến độ cho học viên mình phụ trách',
       description:
         'Bắt buộc gửi đúng một classSessionId hoặc privateCourseAttendanceId. Backend suy ra Coach, Member, môn, registration/enrollment và assessmentDate theo Asia/Ho_Chi_Minh. ' +
         'Lớp nhóm chỉ đánh giá PRESENT/LATE. metricValues phải dùng danh mục chỉ số đang hoạt động của đúng môn. Với khóa 1-1 có thể gửi completedWorkoutPlanItemIds; toàn bộ dữ liệu được lưu trong một transaction.',
@@ -727,7 +727,7 @@ export const trainingPaths = {
         '201': ok('Đã ghi đánh giá', assessmentExample),
         '401': authErrors['401'],
         '403': error(
-          'Sai role, hoặc Coach không phụ trách học viên/ngữ cảnh (BR-46)',
+          'Sai role, hoặc Coach không phụ trách học viên/ngữ cảnh',
           {
             code: 'ASSESSMENT_CONTEXT_INVALID',
             message: BR_MESSAGES.BR46,
@@ -765,7 +765,7 @@ export const trainingPaths = {
   '/members/me/training': {
     get: {
       tags: ['Training – Member'],
-      summary: 'FR-53: Giáo án được gán và đánh giá tiến độ của chính Member',
+      summary: 'Giáo án được gán và đánh giá tiến độ của chính Member',
       description:
         'Chỉ MEMBER; id lấy từ token, không nhận id từ client. Chỉ đọc. ' +
         'planAssignments gồm gán ACTIVE/COMPLETED kèm mục giáo án; cả hai danh sách sắp theo thời gian giảm dần.',

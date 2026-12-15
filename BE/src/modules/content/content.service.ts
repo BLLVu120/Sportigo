@@ -10,8 +10,8 @@ async function loadPublicLanding() {
   const weekEnd = new Date(now)
   weekEnd.setDate(weekEnd.getDate() + 7)
 
-  const [rooms, settings, activeMembers, sessionsThisWeek, activeCoaches, activeSports, groupClasses, privateCourses, coaches] = await Promise.all([
-    prisma.room.findMany({ where: { status: 'AVAILABLE' }, orderBy: [{ capacity: 'desc' }, { id: 'asc' }], select: { id: true, name: true, capacity: true, location: true } }),
+  const [facilities, settings, activeMembers, sessionsThisWeek, activeCoaches, activeSports, groupClasses, privateCourses, coaches] = await Promise.all([
+    prisma.landingFacility.findMany({ where: { isActive: true }, orderBy: [{ sortOrder: 'asc' }, { id: 'asc' }], select: { id: true, name: true, description: true, imageUrl: true } }),
     prisma.siteSetting.findUnique({ where: { id: 1 } }),
     prisma.member.count({ where: { user: { status: 'ACTIVE' } } }),
     prisma.classSession.count({ where: { status: 'SCHEDULED', startsAt: { gte: now, lt: weekEnd } } }),
@@ -43,7 +43,7 @@ async function loadPublicLanding() {
   ])
 
   return {
-    facilities: rooms, settings,
+    facilities, settings,
     stats: { activeMembers, sessionsThisWeek, activeCoaches, activeSports },
     featured: { groupClasses, privateCourses }, coaches,
   }
@@ -84,6 +84,11 @@ export function getPublicLanding(): Promise<PublicLandingResult> {
   })
   publicLandingCache = { expiresAt: Date.now() + PUBLIC_LANDING_CACHE_TTL_MS, promise }
   return promise
+}
+
+/** Gọi sau khi quản lý sửa nội dung trang chủ để lượt xem kế tiếp thấy ngay thay đổi */
+export function invalidatePublicLanding() {
+  publicLandingCache = null
 }
 
 /** Danh sách khóa 1–1 công khai: chỉ khóa đang mở và có ít nhất một HLV đang hoạt động */

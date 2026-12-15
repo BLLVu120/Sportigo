@@ -81,7 +81,7 @@ export default function MemberHome() {
                   <ul className="timeline">
                     {[...data.activities].sort((x, y) => new Date(y.occurredAt).getTime() - new Date(x.occurredAt).getTime()).map((a) => <li key={a.id}><div><b className="small">{a.title}</b><p className="muted xs">{a.description}</p><span className="xs muted">{relative(a.occurredAt)}</span></div></li>)}
                   </ul>
-                ) : <p className="muted small text-none">Chưa có hoạt động.</p>}
+                ) : <Empty icon={<Bell />} title="Chưa có hoạt động">Đăng ký lớp, thanh toán hay điểm danh của bạn sẽ hiện ở đây.</Empty>}
                 </Card>
               </section>
             </div>

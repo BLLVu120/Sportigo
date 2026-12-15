@@ -9,7 +9,7 @@ import { NOTIFICATION_TYPES, notify } from '../notifications/notify.js'
 import type { ListSessionCoachesQuery, SubstituteInput } from './session-coach.schema.js'
 import { WORKFORCE_RULES, centerDayRange, formatCenterTime, ms } from './workforce.config.js'
 
-// FR-66: Manager ghi nhận coach dạy thực tế của từng buổi lớp nhóm (dạy thay, coach vắng).
+// Manager ghi nhận coach dạy thực tế của từng buổi lớp nhóm (dạy thay, coach vắng).
 
 const coachName = { select: { userId: true, coachCode: true, user: { select: { displayName: true } } } } as const
 

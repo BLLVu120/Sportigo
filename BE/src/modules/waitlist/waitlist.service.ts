@@ -227,7 +227,7 @@ export class WaitlistService {
         expiresAt: offerExpiresAt,
       },
     })
-    // note(FR-54): báo cho người được mời trong cùng transaction; mời thất bại thì không có thông báo
+    // note: báo cho người được mời trong cùng transaction; mời thất bại thì không có thông báo
     await notify(tx, {
       userIds: [nextInLine.memberId],
       type: NOTIFICATION_TYPES.WAITLIST_OFFER,

@@ -61,7 +61,7 @@ export function toDetail(row: RequestDetailRow) {
 
 export const notFound = () => new HttpError(404, 'Không tìm thấy yêu cầu hỗ trợ', 'REQUEST_NOT_FOUND')
 
-// note: FR-55 chỉ có Member; FR-56 mở rộng cho nhân viên xử lý
+// note: chỉ có Member; nhân viên xử lý dùng nhánh riêng
 async function requireOwnRequest(actor: AuthUser, id: number) {
   const request = await findRequestAccess(id)
   // note: yêu cầu của người khác trả 404 (không phải 403) để không lộ việc id đó tồn tại
@@ -75,7 +75,6 @@ async function detailFor(id: number) {
   return toDetail(row)
 }
 
-// FR-55
 export async function createSupportRequest(actor: AuthUser, input: CreateSupportRequestInput) {
   const created = await createRequest({ requesterId: actor.id, ...input })
   return detailFor(created.id)

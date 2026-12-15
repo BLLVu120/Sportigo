@@ -23,7 +23,7 @@ function requireSlot(slot: { weekNumber: number | null; sessionNumber: number | 
   return { weekNumber: slot.weekNumber, sessionNumber: slot.sessionNumber }
 }
 
-// Không dùng số âm làm thứ tự tạm vì CHECK itemOrder >= 1 (BR-45),
+// Không dùng số âm làm thứ tự tạm vì CHECK itemOrder >= 1,
 // nên đẩy tạm lên vùng số lớn rồi mới gán lại thứ tự thật.
 const TEMPORARY_ORDER_OFFSET = 100_000
 
@@ -46,7 +46,7 @@ function assertWeekWithinPlan(
   }
 }
 
-// BR-45: trùng (tuần, buổi, thứ tự) thì unique constraint báo P2002 → 409
+// Trùng (tuần, buổi, thứ tự) thì unique constraint báo P2002 → 409
 async function rejectDuplicateOrder<T>(work: () => Promise<T>) {
   try {
     return await work()
@@ -112,7 +112,7 @@ export async function deleteItem(planId: number, itemId: number) {
 
   await runInTransaction(async (tx) => {
     await itemRepository.deleteItem(tx, itemId)
-    // BR-45: giữ thứ tự liên tục trong tuần/buổi sau khi xóa
+    // Giữ thứ tự liên tục trong tuần/buổi sau khi xóa
     const itemSlot = requireSlot(item)
     const remaining = await itemRepository.findSlotItems(tx, planId, itemSlot)
     await renumberSlot(

@@ -1,6 +1,5 @@
 import { z } from 'zod'
 
-// FR-11
 export const listCoachMembersSchema = z
   .object({
     q: z.string().trim().max(100).optional(),

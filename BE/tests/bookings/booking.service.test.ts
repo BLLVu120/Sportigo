@@ -69,7 +69,7 @@ import { BookingService } from '../../src/modules/bookings/booking.service.js'
 
 const service = new BookingService()
 
-describe('FR-21–FR-24 / FR-28 Group class booking', () => {
+describe('Group class booking', () => {
   beforeEach(() => {
     vi.resetAllMocks()
     prisma.classSession.findMany.mockResolvedValue([])

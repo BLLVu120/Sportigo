@@ -3,7 +3,7 @@ import request from 'supertest'
 import { Prisma } from '@prisma/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-// note: giả lập đúng các bảng FR-65 đọc; mặc định trả rỗng, từng test tự đặt dữ liệu
+// note: giả lập đúng các bảng mà báo cáo hiệu suất đọc; mặc định trả rỗng, từng test tự đặt dữ liệu
 const { prisma } = vi.hoisted(() => ({
   prisma: {
     user: { findMany: vi.fn(), findUnique: vi.fn() },
@@ -55,7 +55,7 @@ beforeEach(() => {
 
 afterEach(() => vi.useRealTimers())
 
-describe('FR-65 Hiệu suất nhân sự', () => {
+describe('Hiệu suất nhân sự', () => {
   it('chỉ Center Manager xem được', async () => {
     for (const role of ['RECEPTIONIST', 'COACH', 'MEMBER']) {
       invalidateAuthState()

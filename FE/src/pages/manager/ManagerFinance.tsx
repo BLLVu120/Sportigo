@@ -44,7 +44,7 @@ export function ManagerPayments() {
               { key: 'a', header: 'Số tiền', render: (r) => <b className="cash-amount">{money(r.amount)}</b> },
               { key: 't', header: 'Thời gian', render: (r) => <div><b>{time(r.paidAt ?? r.createdAt)}</b><div className="xs muted">{date(r.paidAt ?? r.createdAt)}</div></div> },
               { key: 's', header: 'Trạng thái', render: (r) => <StatusChip status={r.status} /> },
-              { key: 'x', header: '', className: 'actions', render: (r) => r.order.invoice ? <Button size="sm" variant="secondary" onClick={() => download(`/invoices/${r.order.invoice!.id}/pdf`, undefined, `hoa-don-${r.order.orderNumber}.pdf`)}><FileText />Hóa đơn</Button> : null },
+              { key: 'x', header: 'Thao tác', className: 'actions', render: (r) => r.order.invoice ? <Button size="sm" variant="secondary" onClick={() => download(`/invoices/${r.order.invoice!.id}/pdf`, undefined, `hoa-don-${r.order.orderNumber}.pdf`)}><FileText />Hóa đơn</Button> : null },
             ]} />
             <Pagination page={page} pageSize={20} total={totalOf(d)} onChange={setPage} />
           </>}
@@ -172,7 +172,7 @@ export function ManagerPromotions() {
             { key: 't', header: 'Hiệu lực', render: (p) => <div className="nowrap"><b>{date(p.startAt)}</b><div className="xs muted">đến {date(p.endAt)}</div></div> },
             { key: 'p', header: 'Hiển thị', render: (p) => <Chip tone={p.isPublic ? 'blue' : 'gray'}>{p.isPublic ? 'Công khai' : 'Mã riêng'}</Chip> },
             { key: 's', header: 'Trạng thái', render: (p) => <StatusChip status={p.status} label={PROMO_STATUS_LABEL[p.status]} /> },
-            { key: 'x', header: '', className: 'actions', render: (p) => <Button size="sm" variant="secondary" onClick={() => setEdit(p)}><Pencil />Sửa</Button> },
+            { key: 'x', header: 'Thao tác', className: 'actions', render: (p) => <Button size="sm" variant="secondary" onClick={() => setEdit(p)}><Pencil />Sửa</Button> },
           ]} />}
         </QueryState>
       </Card>

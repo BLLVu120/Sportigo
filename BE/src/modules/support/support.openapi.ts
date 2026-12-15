@@ -53,7 +53,7 @@ export const supportPaths = {
   '/support-requests': {
     post: {
       tags,
-      summary: 'Member gửi yêu cầu hỗ trợ (FR-55)',
+      summary: 'Member gửi yêu cầu hỗ trợ',
       security,
       requestBody: {
         required: true,
@@ -77,7 +77,7 @@ export const supportPaths = {
     },
     get: {
       tags,
-      summary: 'Danh sách yêu cầu hỗ trợ (FR-55 Member, FR-56 hàng đợi nhân viên)',
+      summary: 'Danh sách yêu cầu hỗ trợ (Member: của mình; nhân viên: hàng đợi xử lý)',
       description:
         'Member: chỉ yêu cầu của mình, nhận status/priority/q/page/pageSize. Receptionist: yêu cầu chưa phân công + đang giao cho mình. Center Manager: tất cả. Nhân viên lọc thêm mine; q của nhân viên tìm cả tên hội viên.',
       security,
@@ -108,7 +108,7 @@ export const supportPaths = {
   '/support-requests/{id}': {
     get: {
       tags,
-      summary: 'Chi tiết yêu cầu và tin nhắn (FR-55, FR-56)',
+      summary: 'Chi tiết yêu cầu và tin nhắn',
       description:
         'Member chỉ xem được yêu cầu của mình (khác → 404) và không thấy tin nhắn nội bộ. Nhân viên thấy cả tin nội bộ và thêm trường history (lịch sử phân công); Receptionist không xem được yêu cầu đang giao cho người khác (404).',
       security,
@@ -117,7 +117,7 @@ export const supportPaths = {
     },
     patch: {
       tags,
-      summary: 'Nhân viên nhận/giao việc và chuyển trạng thái (FR-56)',
+      summary: 'Nhân viên nhận/giao việc và chuyển trạng thái',
       description:
         'Receptionist chỉ tự nhận (assigneeId = mình); Manager giao cho Receptionist đang hoạt động. Chuyển trạng thái hợp lệ: ASSIGNED→IN_PROGRESS, IN_PROGRESS→RESOLVED, RESOLVED→CLOSED hoặc RESOLVED→IN_PROGRESS. Chỉ người phụ trách hoặc Manager được đổi trạng thái. Ghi Audit Log SUPPORT_ASSIGNED / SUPPORT_STATUS_CHANGED và báo Member (SUPPORT).',
       security,
@@ -151,7 +151,7 @@ export const supportPaths = {
   '/support-requests/{id}/messages': {
     post: {
       tags,
-      summary: 'Gửi tin nhắn (FR-55 Member, FR-56 nhân viên)',
+      summary: 'Gửi tin nhắn (Member hoặc nhân viên)',
       description:
         'isInternal chỉ dành cho nhân viên (Member gửi → 400). Nhân viên trả lời công khai phải đang phụ trách (hoặc là Manager); phản hồi đầu tiên khi ASSIGNED tự chuyển IN_PROGRESS và báo Member.',
       security,
@@ -181,7 +181,7 @@ export const supportPaths = {
   '/support-requests/{id}/cancel': {
     post: {
       tags,
-      summary: 'Member hủy yêu cầu chưa giải quyết (FR-55)',
+      summary: 'Member hủy yêu cầu chưa giải quyết',
       security,
       parameters: idParam,
       responses: {

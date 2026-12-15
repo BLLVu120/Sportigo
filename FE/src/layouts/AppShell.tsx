@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type ReactNode, type UIEvent } from 'react
 import { useInfiniteQuery } from '@tanstack/react-query'
 import { Link, NavLink, Navigate, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import {
-  BadgePercent, Banknote, Bell, BookOpen, CalendarCheck, CalendarClock, CalendarDays, ChevronDown, ClipboardCheck, ClipboardList, Compass, CreditCard, DoorOpen,
+  BadgePercent, Banknote, Bell, BookOpen, Building2, CalendarCheck, CalendarClock, CalendarDays, ChevronDown, ClipboardCheck, ClipboardList, Compass, CreditCard, DoorOpen,
   Dumbbell, FileText, Gauge, Globe, HandCoins, Headphones, Home, IdCard, LayoutDashboard, LogOut, Menu, MessageSquareWarning,
   Receipt, Repeat, ScrollText, ShieldCheck, Timer, Trophy, User, UserCog, UserPlus, Users, Wallet, Warehouse, X,
 } from 'lucide-react'
@@ -128,6 +128,9 @@ const NAV: Record<Role, NavGroup[]> = {
     { title: 'Chăm sóc', items: [
       { to: '/manager/support', label: 'Yêu cầu hỗ trợ', icon: <Headphones /> },
       { to: '/manager/disputes', label: 'Khiếu nại điểm danh', icon: <ShieldCheck /> },
+    ] },
+    { title: 'Trang chủ', items: [
+      { to: '/manager/landing-facilities', label: 'Cơ sở vật chất', icon: <Building2 /> },
     ] },
     { title: 'Hệ thống', items: [
       { to: '/manager/audit', label: 'Nhật ký hệ thống', icon: <ScrollText /> },

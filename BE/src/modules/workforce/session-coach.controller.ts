@@ -3,7 +3,7 @@ import { getAuthUser } from '../../middleware/auth.js'
 import { listSessionCoachesSchema, sessionIdParamSchema, substituteSchema } from './session-coach.schema.js'
 import * as sessionCoachService from './session-coach.service.js'
 
-// FR-66: controller chỉ đọc request, kiểm tra bằng Zod rồi gọi service
+// Controller chỉ đọc request, kiểm tra bằng Zod rồi gọi service
 export const listSessionCoaches: RequestHandler = async (request, response) => {
   response.json(await sessionCoachService.listSessionCoaches(listSessionCoachesSchema.parse(request.query)))
 }

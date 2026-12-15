@@ -23,14 +23,14 @@ app.use(errorHandler)
 
 const bearer = (token: string) => `Bearer ${token}`
 
-describe('Middleware authenticate/authorize (FR-04 tạm, BR-06)', () => {
+describe('Middleware authenticate/authorize', () => {
   beforeEach(() => {
     invalidateAuthState()
     findUser.mockReset()
     findUser.mockResolvedValue({ status: 'ACTIVE', deletedAt: null, role: { name: 'COACH' } })
   })
 
-  it('BR-05: tài khoản đã khóa hoặc xóa thì token còn hạn cũng bị từ chối ngay', async () => {
+  it('Tài khoản đã khóa hoặc xóa thì token còn hạn cũng bị từ chối ngay', async () => {
     findUser.mockResolvedValue({ status: 'LOCKED', deletedAt: null, role: { name: 'COACH' } })
     const response = await request(app).get('/coach-only').set('Authorization', bearer(createAccessToken({ userId: 7, role: 'COACH' })))
     expect(response.status).toBe(401)
@@ -43,14 +43,14 @@ describe('Middleware authenticate/authorize (FR-04 tạm, BR-06)', () => {
     expect(response.status).toBe(401)
   })
 
-  it('BR-06: thiếu token trả 401', async () => {
+  it('Thiếu token trả 401', async () => {
     const response = await request(app).get('/coach-only')
 
     expect(response.status).toBe(401)
     expect(response.body.code).toBe('UNAUTHENTICATED')
   })
 
-  it('BR-06: token ký bằng secret khác trả 401', async () => {
+  it('Token ký bằng secret khác trả 401', async () => {
     const forged = jwt.sign(
       { role: 'COACH' },
       'another-secret-with-32-characters!!',
@@ -65,7 +65,7 @@ describe('Middleware authenticate/authorize (FR-04 tạm, BR-06)', () => {
     expect(response.status).toBe(401)
   })
 
-  it('BR-06: sai role trả 403 với thông báo của BR-06', async () => {
+  it('Sai role trả 403 với thông báo phân quyền', async () => {
     findUser.mockResolvedValue({ status: 'ACTIVE', deletedAt: null, role: { name: 'MEMBER' } })
     const token = createAccessToken({ userId: 7, role: 'MEMBER' })
     const response = await request(app)

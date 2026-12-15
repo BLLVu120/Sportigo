@@ -54,7 +54,7 @@ const row = {
 
 const get = (query = '', token = auth()) => request(app).get(`/coaches/me/members${query}`).set('Authorization', token)
 
-describe('FR-11 Coach xem học viên của mình', () => {
+describe('Coach xem học viên của mình', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     prisma.user.findMany.mockResolvedValue([row])

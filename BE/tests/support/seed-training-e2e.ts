@@ -1,7 +1,7 @@
 import type { PrismaClient } from '@prisma/client'
 import bcrypt from 'bcryptjs'
 
-// Dữ liệu demo cho module Training (FR-47 → FR-53). Chạy lại nhiều lần an toàn:
+// Dữ liệu demo cho module Training. Chạy lại nhiều lần an toàn:
 // chỉ tạo khi chưa có, không xóa dữ liệu của người khác.
 // Mỗi lần chạy, "buổi đang diễn ra" được dời về thời điểm hiện tại để demo điểm danh.
 

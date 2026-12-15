@@ -13,7 +13,7 @@ import {
 export const supportRouter = Router()
 
 const memberOnly = [authenticate, authorize('MEMBER')]
-// FR-56: Receptionist xử lý, Manager giám sát/giao việc
+// Receptionist xử lý, Manager giám sát/giao việc
 const staffOnly = [authenticate, authorize('RECEPTIONIST', 'CENTER_MANAGER')]
 const memberOrStaff = [authenticate, authorize('MEMBER', 'RECEPTIONIST', 'CENTER_MANAGER')]
 

@@ -7,7 +7,7 @@ import { NOTIFICATION_TYPES, notify } from '../notifications/notify.js'
 import type { AdjustmentRequestInput, CreateShiftInput, ListShiftsQuery, UpdateShiftInput } from './staff-shift.schema.js'
 import { WORKFORCE_RULES, centerDayRange, formatCenterTime, ms } from './workforce.config.js'
 
-// FR-67: ca làm và chấm công của lễ tân.
+// Ca làm và chấm công của lễ tân.
 // Manager xếp ca, sửa/hủy ca chưa vào làm, duyệt yêu cầu sửa công. Lễ tân xem ca của mình, bấm vào/ra ca, xin sửa công.
 
 type Db = Prisma.TransactionClient | typeof prisma

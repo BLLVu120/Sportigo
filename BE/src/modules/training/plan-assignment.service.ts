@@ -49,7 +49,7 @@ export async function assignPlan(
   { workoutPlanId }: AssignPlanInput,
 ) {
   const enrollment = await getEnrollmentOrThrow(enrollmentId)
-  // FR-51: chỉ Coach phụ trách enrollment được gán giáo án
+  // Chỉ Coach phụ trách enrollment được gán giáo án
   if (enrollment.coachId !== user.id) throw forbidden()
   if (enrollment.status !== 'ACTIVE') {
     throw new HttpError(
@@ -61,13 +61,13 @@ export async function assignPlan(
 
   const plan = await assignmentRepository.findPlan(workoutPlanId)
   if (!plan) throw notFound('Không tìm thấy giáo án')
-  // BR-44: giáo án phải ACTIVE và cùng môn với khóa 1-1
+  // Giáo án phải ACTIVE và cùng môn với khóa 1-1
   const sameSport = plan.sportId === enrollment.privateCourse.sportId
   if (plan.status !== 'ACTIVE' || !sameSport) {
     throw new HttpError(422, BR_MESSAGES.BR44, 'PLAN_NOT_ASSIGNABLE')
   }
 
-  // FR-51: một gán đang hoạt động không bị trùng; gán đã kết thúc thì kích hoạt lại
+  // Một gán đang hoạt động không bị trùng; gán đã kết thúc thì kích hoạt lại
   const existing = await assignmentRepository.findAssignment(
     enrollmentId,
     workoutPlanId,

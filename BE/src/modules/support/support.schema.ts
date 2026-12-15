@@ -8,7 +8,6 @@ export const REQUEST_STATUSES = ['OPEN', 'ASSIGNED', 'IN_PROGRESS', 'RESOLVED', 
 // note: đã đóng hoặc hủy thì không trao đổi thêm, Member cần gửi yêu cầu mới
 export const FINISHED_STATUSES = ['CLOSED', 'CANCELLED'] as const
 
-// FR-55
 export const createSupportRequestSchema = z
   .object({
     subject: z.string().trim().min(5, 'Chủ đề cần ít nhất 5 ký tự').max(200),
@@ -41,12 +40,12 @@ export const sendMessageSchema = z.object({ content: messageContent }).strict()
 
 export type SendMessageInput = z.infer<typeof sendMessageSchema>
 
-// FR-56: nhân viên trả lời hoặc ghi chú nội bộ (Member không thấy)
+// Nhân viên trả lời hoặc ghi chú nội bộ (Member không thấy)
 export const staffMessageSchema = z.object({ content: messageContent, isInternal: z.boolean().default(false) }).strict()
 
 export type StaffMessageInput = z.infer<typeof staffMessageSchema>
 
-// FR-56: hàng đợi của nhân viên
+// Hàng đợi của nhân viên
 export const listQueueSchema = z
   .object({
     status: z.enum(REQUEST_STATUSES).optional(),

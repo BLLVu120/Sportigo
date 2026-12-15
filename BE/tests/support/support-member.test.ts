@@ -49,7 +49,7 @@ const access = (overrides: Record<string, unknown> = {}) => ({ id: 11, requester
 
 const newRequest = { subject: 'Không thanh toán được', category: 'PAYMENT', description: 'Thanh toán VNPay bị lỗi khi đăng ký lớp yoga', priority: 'HIGH' }
 
-describe('FR-55 Member gửi yêu cầu hỗ trợ', () => {
+describe('Member gửi yêu cầu hỗ trợ', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     prisma.supportRequest.updateMany.mockResolvedValue({ count: 1 })

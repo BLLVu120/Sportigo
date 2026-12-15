@@ -67,7 +67,7 @@ function mockRequest(status: string, assignedToId?: number, after: Record<string
 
 const patch = (body: object, token = asReceptionist) => request(app).patch('/support-requests/11').set('Authorization', token).send(body)
 
-describe('FR-56 Receptionist xử lý yêu cầu hỗ trợ', () => {
+describe('Receptionist xử lý yêu cầu hỗ trợ', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     prisma.supportRequest.updateMany.mockResolvedValue({ count: 1 })

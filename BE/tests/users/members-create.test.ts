@@ -47,7 +47,7 @@ const createdRow = {
 
 const post = (payload: object = body, role?: string) => request(app).post('/members').set('Authorization', auth(role)).send(payload)
 
-describe('FR-08 Receptionist tạo Member tại quầy', () => {
+describe('Receptionist tạo Member tại quầy', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     prisma.user.findFirst.mockResolvedValue(null)

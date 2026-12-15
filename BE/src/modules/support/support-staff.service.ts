@@ -19,7 +19,7 @@ import {
 import type { ListQueueQuery, StaffMessageInput, UpdateSupportRequestInput } from './support.schema.js'
 import { notFound, person, toDetail, toSummary } from './support.service.js'
 
-// FR-56: chuyển trạng thái hợp lệ của nhân viên (ASSIGNED do phân công, CANCELLED do Member)
+// Chuyển trạng thái hợp lệ của nhân viên (ASSIGNED do phân công, CANCELLED do Member)
 const TRANSITIONS: Partial<Record<RequestStatus, RequestStatus[]>> = {
   ASSIGNED: ['IN_PROGRESS'],
   IN_PROGRESS: ['RESOLVED'],
@@ -70,7 +70,6 @@ async function staffDetail(id: number) {
   }
 }
 
-// FR-56
 export async function listQueue(actor: AuthUser, query: ListQueueQuery) {
   const and: Prisma.SupportRequestWhereInput[] = []
   if (query.status) and.push({ status: query.status })

@@ -59,7 +59,7 @@ export function findRequestAccess(id: number) {
       requesterId: true,
       status: true,
       subject: true,
-      // note: người đang phụ trách, dùng để kiểm tra quyền của Receptionist (FR-56)
+      // note: người đang phụ trách, dùng để kiểm tra quyền của Receptionist
       assignments: { where: { status: 'ACTIVE' }, select: { assignedToId: true }, take: 1 },
     },
   })
@@ -67,7 +67,7 @@ export function findRequestAccess(id: number) {
 
 export type RequestAccessRow = NonNullable<Awaited<ReturnType<typeof findRequestAccess>>>
 
-// FR-56: lịch sử người xử lý
+// Lịch sử người xử lý
 export function findAssignmentHistory(requestId: number) {
   return prisma.requestAssignment.findMany({
     where: { requestId },

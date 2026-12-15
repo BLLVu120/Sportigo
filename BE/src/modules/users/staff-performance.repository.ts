@@ -7,7 +7,7 @@ type DateColumnRange = { gte: Date; lte: Date }
 // note: tiền đã thu tại quầy vẫn tính là "đã thu" kể cả khi sau đó hoàn tiền (hoàn tiền là nghiệp vụ khác, vào ví)
 const COLLECTED: PaymentStatus[] = ['SUCCESS', 'PARTIALLY_REFUNDED', 'REFUNDED']
 
-// FR-65: danh sách Coach và Lễ tân còn tồn tại (bỏ tài khoản đã xóa mềm)
+// Danh sách Coach và Lễ tân còn tồn tại (bỏ tài khoản đã xóa mềm)
 export function findStaffForPerformance() {
   return prisma.user.findMany({
     where: { deletedAt: null, role: { name: { in: ['COACH', 'RECEPTIONIST'] } } },
@@ -61,7 +61,7 @@ export function countAssessmentsByCoach(coachIds: number[], dates: DateColumnRan
   })
 }
 
-// note: học viên đang phụ trách tính ở thời điểm hiện tại (không theo khoảng xem), cùng điều kiện phân công với FR-10/FR-11
+// note: học viên đang phụ trách tính ở thời điểm hiện tại (không theo khoảng xem), cùng điều kiện phân công với danh sách học viên của Coach
 export function findCurrentTrainees(coachIds: number[]) {
   return Promise.all([
     prisma.classRegistration.findMany({
@@ -77,7 +77,7 @@ export function findCurrentTrainees(coachIds: number[]) {
 
 // ---------- Lễ tân ----------
 
-// note: yêu cầu hỗ trợ đã giải quyết trong khoảng xem, kèm người đang/đã phụ trách cuối cùng (FR-56)
+// note: yêu cầu hỗ trợ đã giải quyết trong khoảng xem, kèm người đang/đã phụ trách cuối cùng
 export function findResolvedSupportRequests(receptionistIds: number[], range: Range) {
   return prisma.supportRequest.findMany({
     where: {
@@ -115,7 +115,7 @@ export function sumCashCollectedByReceptionist(receptionistIds: number[], range:
   })
 }
 
-// note: hội viên tạo tại quầy được ghi Audit Log MEMBER_CREATED (FR-08)
+// note: hội viên tạo tại quầy được ghi Audit Log MEMBER_CREATED
 export function countMembersCreatedByReceptionist(receptionistIds: number[], range: Range) {
   return prisma.auditLog.groupBy({
     by: ['actorId'],

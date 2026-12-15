@@ -7,7 +7,7 @@ const router = Router()
 
 router.post('/', authenticate, authorize('CENTER_MANAGER'), sessionController.createSession)
 
-// FR-20: Chỉ Center Manager đã đăng nhập được đổi lịch.
+// Chỉ Center Manager đã đăng nhập được đổi lịch.
 router.post(
   '/:id/change',
   authenticate,

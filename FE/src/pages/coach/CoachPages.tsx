@@ -994,7 +994,7 @@ export function CoachAvailability() {
           { key: 'n', header: 'Ca mới', render: (r) => `${DAY_SHORT[r.newDayOfWeek]} · ${r.newShiftCode}` },
           { key: 'r', header: 'Lý do', render: (r) => <span className="small muted">{r.reason}</span> },
           { key: 's', header: 'Trạng thái', render: (r) => <StatusChip status={r.status} /> },
-          { key: 'x', header: '', className: 'actions', render: (r) => r.status === 'APPROVED' || r.status === 'REJECTED' ? <Button size="sm" variant="secondary" onClick={() => setChangeView(r)}><Eye />Xem phản hồi</Button> : null },
+          { key: 'x', header: 'Thao tác', className: 'actions', render: (r) => r.status === 'APPROVED' || r.status === 'REJECTED' ? <Button size="sm" variant="secondary" onClick={() => setChangeView(r)}><Eye />Xem phản hồi</Button> : null },
         ]} />
       </Card>}
       <Modal open={!!changeView} onClose={() => setChangeView(null)} title={<span className="row" style={{ ['--gap' as string]: '10px' }}>Phản hồi yêu cầu đổi ca{changeView && <StatusChip status={changeView.status} />}</span>} description={changeView ? monthLabel(String(changeView.month).slice(0, 7)) : undefined}
@@ -1078,7 +1078,7 @@ export function CoachAbsences() {
           { key: 'd', header: 'Thời gian', render: (r) => r.session ? dateTime(r.session.startsAt) : date(r.sessionDate) },
           { key: 'r', header: 'Lý do', render: (r) => <span className="small muted">{r.reason}</span> },
           { key: 's', header: 'Trạng thái', render: (r) => <StatusChip status={r.status} /> },
-          { key: 'x', header: '', className: 'actions', render: (r) => r.status !== 'PENDING' && r.reviewReason ? <Button size="sm" variant="secondary" onClick={() => setReviewView(r)}><Eye />Xem phản hồi</Button> : null },
+          { key: 'x', header: 'Thao tác', className: 'actions', render: (r) => r.status !== 'PENDING' && r.reviewReason ? <Button size="sm" variant="secondary" onClick={() => setReviewView(r)}><Eye />Xem phản hồi</Button> : null },
         ]} />
       </Card>
       <Modal open={dlg} onClose={closeDlg} title="Xin nghỉ dạy" description="Chọn buổi sắp tới và ghi lý do để quản lý duyệt."

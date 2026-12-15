@@ -24,6 +24,7 @@ import waitlistRoutes, { waitlistReadRouter } from '../modules/waitlist/waitlist
 import privateRoutes from '../modules/private-courses/private.routes.js'
 import attendanceRoutes from '../modules/attendance/attendance.routes.js'
 import { homeDataRouter, publicContentRouter } from '../modules/content/content.routes.js'
+import { landingFacilityRouter } from '../modules/content/landing-facility.routes.js'
 import { uploadRouter } from '../modules/uploads/upload.routes.js'
 import { availabilityChangeRequestRouter, availabilitySubmissionRouter, coachAvailabilitySelfRouter } from '../modules/coach-availability/coach-availability.routes.js'
 import { assessmentMetricRouter } from '../modules/training/assessment-metric.routes.js'
@@ -39,12 +40,13 @@ export const apiRouter = Router()
 apiRouter.use('/auth', authRouter)
 apiRouter.use('/public', publicContentRouter)
 apiRouter.use('/center-settings', centerSettingsRouter)
+apiRouter.use('/landing-facilities', landingFacilityRouter)
 apiRouter.use(homeDataRouter)
 
-// Profile (FR-05, FR-62)
+// Profile
 apiRouter.use('/users', usersRouter)
 
-// Staff management (FR-07)
+// Staff management
 apiRouter.use('/staff', staffRouter)
 apiRouter.use('/payroll', payrollRouter)
 apiRouter.use('/uploads', uploadRouter)
@@ -52,10 +54,10 @@ apiRouter.use('/uploads', uploadRouter)
 // Phải đứng trước '/members' để POST /members/:id/memberships không bị router hội viên chặn
 apiRouter.use(membershipRouter)
 
-// Member management (FR-08)
+// Member management
 apiRouter.use('/members', membersRouter)
 
-// Coach's members (FR-11); phải đứng trước '/coaches' để "me" không bị coi là id coach
+// Coach's members; phải đứng trước '/coaches' để "me" không bị coi là id coach
 apiRouter.use('/coaches/me/members', coachMembersRouter)
 apiRouter.use('/coaches/me/sessions', coachSessionsRouter)
 apiRouter.use('/coaches/me/classes', coachClassesRouter)
@@ -64,15 +66,15 @@ apiRouter.use('/coaches/me', coachAvailabilitySelfRouter)
 apiRouter.use('/coach-availability-submissions', availabilitySubmissionRouter)
 apiRouter.use('/coach-availability-change-requests', availabilityChangeRequestRouter)
 
-// note: FR-66 coach dạy thực tế từng buổi, FR-67 ca làm và chấm công lễ tân
+// note: coach dạy thực tế từng buổi, ca làm và chấm công lễ tân
 apiRouter.use('/session-coaches', sessionCoachRouter)
 apiRouter.use('/staff-shifts', staffShiftRouter)
 apiRouter.use('/coach-absences', coachAbsenceRouter)
 
-// Notifications (FR-54)
+// Notifications
 apiRouter.use('/notifications', notificationsRouter)
 
-// Support requests (FR-55, FR-56)
+// Support requests
 apiRouter.use('/support-requests', supportRouter)
 
 // Training and finance

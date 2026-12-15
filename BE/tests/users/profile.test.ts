@@ -67,7 +67,7 @@ beforeEach(() => {
   prisma.user.findFirst.mockResolvedValue(null)
 })
 
-describe('FR-05 Xem và cập nhật hồ sơ', () => {
+describe('Xem và cập nhật hồ sơ', () => {
   it('chưa đăng nhập thì 401', async () => {
     expect((await request(app).get('/users/me')).status).toBe(401)
   })
@@ -145,7 +145,7 @@ describe('FR-05 Xem và cập nhật hồ sơ', () => {
   })
 })
 
-describe('FR-62 Đổi mật khẩu', () => {
+describe('Đổi mật khẩu', () => {
   const change = (body: object) => request(app).put('/users/me/password').set('Authorization', auth()).send(body)
   const valid = { currentPassword: OLD_PASSWORD, newPassword: 'Matkhaumoi456', confirmPassword: 'Matkhaumoi456' }
 

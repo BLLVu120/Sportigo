@@ -38,7 +38,7 @@ export type LandingCoach = {
 }
 
 export type LandingData = {
-  facilities: { id: number; name: string; capacity: number; location?: string | null }[]
+  facilities: { id: number; name: string; description?: string | null; imageUrl?: string | null }[]
   settings: { hotline: string; openingHours: string; location: string; brandDescription: string; authPromotionTitle?: string | null; authPromotionDescription?: string | null } | null
   stats: { activeMembers: number; sessionsThisWeek: number; activeCoaches: number; activeSports: number }
   featured: { groupClasses: LandingClass[]; privateCourses: LandingPrivateCourse[] }

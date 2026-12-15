@@ -21,7 +21,7 @@ const bump = (map: Map<number, number>, key: number | null | undefined, by = 1) 
 const countMap = <K extends string>(rows: ({ _count: { _all: number } } & Record<K, number | null>)[], key: K) =>
   new Map(rows.filter((row) => row[key] !== null).map((row) => [row[key] as number, row._count._all]))
 
-// FR-65: hiệu suất nhân sự trong khoảng thời gian; chỉ đọc dữ liệu có sẵn, không thêm bảng
+// Hiệu suất nhân sự trong khoảng thời gian; chỉ đọc dữ liệu có sẵn, không thêm bảng
 export async function getStaffPerformance(query: StaffPerformanceQuery, now = new Date()) {
   const range = toInstantRange(query)
   const staff = (await findStaffForPerformance()).filter((user) => {

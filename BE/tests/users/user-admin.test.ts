@@ -36,7 +36,7 @@ const row = {
   coach: null,
 }
 
-describe('FR-09 Tìm và lọc người dùng', () => {
+describe('Tìm và lọc người dùng', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     prisma.user.findMany.mockResolvedValue([row])

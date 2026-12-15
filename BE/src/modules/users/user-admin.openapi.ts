@@ -42,12 +42,12 @@ const staffSchema = {
   },
 }
 
-// Các path quản trị người dùng (FR-09, FR-06, FR-07, FR-08); thêm dần theo từng task
+// Các path quản trị người dùng; thêm dần theo từng task
 export const userAdminPaths = {
   '/members': {
     post: {
       tags: ['User Management'],
-      summary: 'Receptionist tạo tài khoản Member tại quầy (FR-08)',
+      summary: 'Receptionist tạo tài khoản Member tại quầy',
       description:
         'Receptionist hoặc Center Manager. Hệ thống sinh mã hội viên MEM-XXXXXXXX và mật khẩu ngẫu nhiên, tài khoản INACTIVE và gửi OTP xác minh tới email. Hội viên xác minh ở /verify-email rồi đặt mật khẩu bằng chức năng quên mật khẩu. Ghi Audit Log MEMBER_CREATED.',
       security,
@@ -86,7 +86,7 @@ export const userAdminPaths = {
   '/coaches/me/members': {
     get: {
       tags: ['Coaches'],
-      summary: 'Học viên của tôi (FR-11)',
+      summary: 'Học viên của tôi',
       description:
         'Chỉ Coach. Học viên = có đăng ký CONFIRMED trong lớp của Coach hoặc khóa 1-1 ACTIVE/COMPLETED với Coach. Mỗi học viên kèm mục tiêu tự khai báo, lớp/khóa với Coach này, giáo án đang gán và đánh giá gần nhất (goals).',
       security,
@@ -131,7 +131,7 @@ export const userAdminPaths = {
   '/members/{id}': {
     get: {
       tags: ['User Management'],
-      summary: 'Hồ sơ tổng hợp của Member (FR-10)',
+      summary: 'Hồ sơ tổng hợp của Member',
       description:
         'Center Manager, Receptionist xem đầy đủ: thông tin, đăng ký lớp + tóm tắt điểm danh, khóa 1-1, 10 đơn thanh toán gần nhất, 5 đánh giá gần nhất. Coach chỉ xem học viên có đăng ký CONFIRMED trong lớp của mình hoặc khóa 1-1 ACTIVE/COMPLETED với mình (khác → 404); chỉ thấy lớp/khóa/đánh giá của mình; email, phone, payments = null; scope = COACH.',
       security,
@@ -146,7 +146,7 @@ export const userAdminPaths = {
   '/staff': {
     get: {
       tags: ['User Management'],
-      summary: 'Danh sách nhân sự Coach/Receptionist (FR-07)',
+      summary: 'Danh sách nhân sự Coach/Receptionist',
       security,
       parameters: [
         { name: 'q', in: 'query', schema: { type: 'string', maxLength: 100 }, description: 'Tên, email, số điện thoại hoặc mã nhân sự' },
@@ -172,7 +172,7 @@ export const userAdminPaths = {
     },
     post: {
       tags: ['User Management'],
-      summary: 'Tạo tài khoản Coach/Receptionist (FR-07)',
+      summary: 'Tạo tài khoản Coach/Receptionist',
       description:
         'Chỉ Center Manager. Hệ thống tự cấp mã COA-xxxxxx cho Coach hoặc REC-xxxxxx cho Receptionist. Tài khoản tạo ở trạng thái INACTIVE và gửi OTP xác minh tới email. Ghi Audit Log STAFF_CREATED.',
       security,
@@ -209,11 +209,11 @@ export const userAdminPaths = {
       },
     },
   },
-  // note: FR-65 hiệu suất nhân sự, chỉ đọc dữ liệu có sẵn
+  // note: hiệu suất nhân sự, chỉ đọc dữ liệu có sẵn
   '/staff/performance': {
     get: {
       tags: ['User Management'],
-      summary: 'Hiệu suất nhân sự Coach/Receptionist (FR-65)',
+      summary: 'Hiệu suất nhân sự Coach/Receptionist',
       description:
         'Chỉ Center Manager. Bỏ trống from/to thì lấy từ đầu tháng tới hôm nay (giờ Việt Nam); tối đa 366 ngày. Coach: buổi lớp nhóm đã diễn ra và đã điểm danh, buổi 1-1 đã dạy, tỷ lệ có mặt (có mặt + đi muộn), số đánh giá, số học viên đang phụ trách (thời điểm hiện tại). Receptionist: yêu cầu hỗ trợ đã giải quyết và đang giữ, thời gian giải quyết trung bình (giờ), tiền thu tại quầy, số hội viên tạo tại quầy.',
       security,
@@ -231,7 +231,7 @@ export const userAdminPaths = {
   '/users': {
     get: {
       tags: ['User Management'],
-      summary: 'Tìm và lọc người dùng (FR-09)',
+      summary: 'Tìm và lọc người dùng',
       description: 'Center Manager xem mọi role. Receptionist chỉ xem được Member; lọc role khác trả 403.',
       security,
       parameters: [
@@ -266,7 +266,7 @@ export const userAdminPaths = {
   '/users/{id}/status': {
     patch: {
       tags: ['User Management'],
-      summary: 'Khóa, mở khóa hoặc kích hoạt tài khoản (FR-06)',
+      summary: 'Khóa, mở khóa hoặc kích hoạt tài khoản',
       description:
         'Chỉ Center Manager. Khóa: thu hồi mọi refresh token. Mở khóa: về ACTIVE (hoặc INACTIVE nếu email chưa xác minh). Với tài khoản INACTIVE, status ACTIVE xác nhận email và kích hoạt thủ công. Ghi Audit Log và gửi thông báo ACCOUNT_STATUS.',
       security,

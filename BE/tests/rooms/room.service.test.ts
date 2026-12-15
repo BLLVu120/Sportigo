@@ -6,7 +6,7 @@ const { prisma } = vi.hoisted(() => ({ prisma: {
 vi.mock('@prisma/client', () => ({ PrismaClient: vi.fn(function PrismaClientMock() { return prisma }), RoomStatus: { AVAILABLE: 'AVAILABLE', MAINTENANCE: 'MAINTENANCE', INACTIVE: 'INACTIVE' } }))
 import { RoomService } from '../../src/modules/rooms/room.service.js'
 const service = new RoomService()
-describe('FR-13 Room Management', () => {
+describe('Room Management', () => {
   beforeEach(() => vi.clearAllMocks())
   it('rejects zero or negative capacity', async () => {
     await expect(service.createRoom({ code: 'R-1', name: 'Room 1', capacity: 0 })).rejects.toThrow('lớn hơn 0')

@@ -19,8 +19,8 @@ import {
   resetDatabase,
 } from '../training/fixtures.js'
 
-// FR-66: coach dạy thực tế từng buổi (dạy thay, coach vắng) – test với database thật
-describe.skipIf(!hasTestDatabase)('FR-66 Dạy thay và coach vắng', () => {
+// Coach dạy thực tế từng buổi (dạy thay, coach vắng) – test với database thật
+describe.skipIf(!hasTestDatabase)('Dạy thay và coach vắng', () => {
   let manager: Awaited<ReturnType<typeof createManager>>
   let mainCoach: Awaited<ReturnType<typeof createCoach>>
   let subCoach: Awaited<ReturnType<typeof createCoach>>

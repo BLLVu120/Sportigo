@@ -8,7 +8,7 @@ import { createManager, createMember, createReceptionist, resetDatabase } from '
 
 type User = Awaited<ReturnType<typeof createMember>>
 
-// BR-35 và BR-49: kiểm tra trên database test thật
+// Kiểm tra trên database test thật
 describe.skipIf(!hasTestDatabase)('Business rules: thu tiền mặt và audit thanh toán', () => {
   let manager: User
   let receptionist: User
@@ -32,7 +32,7 @@ describe.skipIf(!hasTestDatabase)('Business rules: thu tiền mặt và audit th
 
   const newOrder = async () => (await request(app).post(`/api/members/${member.id}/memberships`).set('Authorization', receptionist.auth).send({ planId })).body.orderId as number
 
-  it('BR-35: Manager không được thu tiền mặt; lễ tân bị khóa cũng không được', async () => {
+  it('Manager không được thu tiền mặt; lễ tân bị khóa cũng không được', async () => {
     const orderId = await newOrder()
     const byManager = await request(app).post(`/api/orders/${orderId}/payments/cash`).set('Authorization', manager.auth).send({ amount: 300_000 })
     expect(byManager.status).toBe(403)
@@ -51,7 +51,7 @@ describe.skipIf(!hasTestDatabase)('Business rules: thu tiền mặt và audit th
     expect(byReceptionist.body.collectedById).toBe(receptionist.id)
   })
 
-  it('BR-49: thanh toán bằng ví và tạo khuyến mãi đều ghi Audit Log', async () => {
+  it('Thanh toán bằng ví và tạo khuyến mãi đều ghi Audit Log', async () => {
     await prisma.memberSubscription.updateMany({ where: { memberId: member.id }, data: { status: 'CANCELLED' } })
     const orderId = (await request(app).post('/api/memberships/purchase').set('Authorization', member.auth).send({ planId })).body.orderId as number
     const paid = await request(app).post(`/api/orders/${orderId}/wallet-payments`).set('Authorization', member.auth).send({ amount: 300_000 })

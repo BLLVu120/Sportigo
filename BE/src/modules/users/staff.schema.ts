@@ -1,7 +1,7 @@
 import { strongPasswordSchema } from '../../lib/password.js'
 import { z } from 'zod'
 
-// FR-07: Manager chỉ tạo được 2 loại nhân sự này; Manager mới không tạo qua API
+// Manager chỉ tạo được 2 loại nhân sự này; Manager mới không tạo qua API
 export const STAFF_ROLES = ['COACH', 'RECEPTIONIST'] as const
 
 const phoneSchema = z.string().trim().regex(/^(0|\+84)[0-9]{9,10}$/, 'Số điện thoại không hợp lệ')
@@ -28,7 +28,7 @@ export const createStaffSchema = z
     displayName: z.string().trim().min(2).max(80),
     email: z.string().trim().toLowerCase().email(),
     phone: phoneSchema,
-    // note: mật khẩu ban đầu do Manager đặt, nhân sự tự đổi lại bằng FR-62 sau khi xác minh email
+    // note: mật khẩu ban đầu do Manager đặt, nhân sự tự đổi lại sau khi xác minh email
     password: strongPasswordSchema,
     avatarUrl: z.string().url().nullable().optional(),
     hiredAt: hiredAtSchema.optional(),

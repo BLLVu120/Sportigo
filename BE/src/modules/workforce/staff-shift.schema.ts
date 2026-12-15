@@ -1,6 +1,6 @@
 import { z } from 'zod'
 
-// FR-67: kiểm tra đầu vào ca làm và chấm công lễ tân
+// Kiểm tra đầu vào ca làm và chấm công lễ tân
 const dateText = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Ngày phải có dạng YYYY-MM-DD')
 // note: thời điểm phải là ISO có múi giờ (vd 2026-11-12T08:00:00+07:00) để không hiểu nhầm giờ
 const instant = z.iso.datetime({ offset: true }).transform((value) => new Date(value))

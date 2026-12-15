@@ -2,7 +2,6 @@ import { HttpError } from '../../lib/http-error.js'
 import { listForUser, markAllRead, markRead } from './notifications.repository.js'
 import type { ListNotificationsQuery } from './notifications.schema.js'
 
-// FR-54
 export async function listMyNotifications(userId: number, query: ListNotificationsQuery) {
   const [items, total, unreadCount] = await listForUser(userId, {
     unreadOnly: query.unread,

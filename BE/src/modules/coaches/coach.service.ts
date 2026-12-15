@@ -3,7 +3,7 @@ import { centerDateTime, wallClock } from '../../lib/center-time.js'
 import { HttpError } from '../../lib/http-error.js'
 import { audit } from '../../lib/audit.js'
 import { prisma } from '../../lib/prisma.js'
-import { taughtByCoachWhere } from '../../lib/session-coach.js' // note: FR-66
+import { taughtByCoachWhere } from '../../lib/session-coach.js'
 
 type ScheduleExceptionWithRoom = {
   sessionDate: Date
@@ -173,7 +173,7 @@ export class CoachService {
     }
   }
 
-  // FR-14: Thêm lịch khả dụng, không cho phép trùng các khung đang hiệu lực.
+  // Thêm lịch khả dụng, không cho phép trùng các khung đang hiệu lực.
   async addAvailability(
     coachId: number,
     data: { dayOfWeek: number; startTime: string; endTime: string; effectiveFrom: string; effectiveTo?: string }
@@ -309,7 +309,7 @@ export class CoachService {
     const [classSessions, schedules] = await Promise.all([
       prisma.classSession.findMany({
         where: {
-          // note: FR-66 lịch coach gồm cả buổi dạy thay, bỏ buổi đã giao cho người khác dạy thay
+          // note: lịch coach gồm cả buổi dạy thay, bỏ buổi đã giao cho người khác dạy thay
           ...taughtByCoachWhere(coachId),
           status: { in: ['SCHEDULED', 'CANCELLED'] },
           startsAt: { lt: endExclusive },

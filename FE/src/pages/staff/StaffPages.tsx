@@ -102,7 +102,7 @@ export function MyPayroll() {
             { key: 'a', header: 'Phụ cấp', render: (r) => <span className="text-lime">+{money(r.allowanceTotal)}</span> },
             { key: 'd', header: 'Khấu trừ', render: (r) => <span className="text-red">−{money(toNumber(r.deductionTotal) + toNumber(r.absenceDeduction))}</span> },
             { key: 'n', header: 'Thực nhận', render: (r) => <b>{money(r.netAmount)}</b> },
-            { key: 'x', header: '', className: 'actions', render: (r) => <Button size="sm" variant="secondary" onClick={(e) => { e.stopPropagation(); void pdf(r.period.month) }} aria-label="Tải phiếu lương PDF"><Download />Phiếu lương</Button> },
+            { key: 'x', header: 'Thao tác', className: 'actions', render: (r) => <Button size="sm" variant="secondary" onClick={(e) => { e.stopPropagation(); void pdf(r.period.month) }} aria-label="Tải phiếu lương PDF"><Download />Phiếu lương</Button> },
           ]} />}
         </QueryState>
       </Card>
@@ -314,7 +314,7 @@ export function ReceptionMembers() {
               { key: 'c', header: 'Liên hệ', render: (r) => <span className="small">{r.email}<br /><span className="muted">{r.phone}</span></span> },
               { key: 's', header: 'Trạng thái', render: (r) => <span className="row" style={{ ['--gap' as string]: '4px' }}><StatusChip status={r.status} />{!r.emailVerified && <Chip tone="orange">Chưa xác minh</Chip>}</span> },
               { key: 'j', header: 'Tham gia', render: (r) => <span className="small muted">{date(r.createdAt)}</span> },
-              { key: 'x', header: '', className: 'actions', render: (r) => <Button size="sm" variant="secondary" onClick={(e) => { e.stopPropagation(); setSelling(r) }}><IdCard />Bán gói</Button> },
+              { key: 'x', header: 'Thao tác', className: 'actions', render: (r) => <Button size="sm" variant="secondary" onClick={(e) => { e.stopPropagation(); setSelling(r) }}><IdCard />Bán gói</Button> },
             ]} />
             <Pagination page={page} pageSize={20} total={d.total} onChange={setPage} />
           </>}
@@ -491,7 +491,7 @@ export function ReceptionCashier() {
                 { key: 'm', header: 'Hội viên', render: (r) => <div><b>{r.memberName}</b><div className="xs muted">{r.memberCode}</div></div> },
                 { key: 'a', header: 'Còn phải thu', render: (r) => <b className="cash-amount">{money(r.remainingAmount)}</b> },
                 { key: 'e', header: 'Hạn thanh toán', render: (r) => <div><b>{time(r.expiresAt)}</b><div className="xs muted">{date(r.expiresAt)}</div></div> },
-                { key: 'x', header: '', className: 'actions', render: (r) => <Button size="sm" onClick={() => setConfirm(r)}><HandCoins />Thu tiền</Button> },
+                { key: 'x', header: 'Thao tác', className: 'actions', render: (r) => <Button size="sm" onClick={() => setConfirm(r)}><HandCoins />Thu tiền</Button> },
               ]} />}
             </QueryState>
           )}
@@ -565,7 +565,7 @@ export function ReceptionShifts() {
               { key: 'o', header: 'Giờ ra', render: (r) => r.clockOutAt ? <span className="adj-change nowrap">{r.oldClockOutAt ? time(r.oldClockOutAt) : '—'}<ArrowRight />{<b>{time(r.clockOutAt)}</b>}</span> : <span className="muted">—</span> },
               { key: 'r', header: 'Lý do', render: (r) => <span className="small">{r.reason}</span> },
               { key: 'st', header: 'Trạng thái', render: (r) => <StatusChip status={r.status} /> },
-              { key: 'x', header: '', className: 'actions', render: (r) => r.status !== 'PENDING' ? <Button size="sm" variant="secondary" onClick={() => setAdjView(r)}><Eye />Xem phản hồi</Button> : null },
+              { key: 'x', header: 'Thao tác', className: 'actions', render: (r) => r.status !== 'PENDING' ? <Button size="sm" variant="secondary" onClick={() => setAdjView(r)}><Eye />Xem phản hồi</Button> : null },
             ]} />}
           </QueryState>
         </Card>

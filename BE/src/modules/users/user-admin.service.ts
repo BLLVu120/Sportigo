@@ -23,7 +23,7 @@ export function toUserSummary(user: UserSummaryRow) {
     displayName: user.displayName,
     role: user.role.name,
     status: user.status,
-    // note: gộp mã hội viên / mã Coach / mã lễ tân (FR-07) thành một cột "code" cho bảng danh sách
+    // note: gộp mã hội viên / mã Coach / mã lễ tân thành một cột "code" cho bảng danh sách
     code: user.member?.memberCode ?? user.coach?.coachCode ?? user.receptionist?.staffCode ?? null,
     emailVerified: user.emailVerifiedAt !== null,
     createdAt: user.createdAt,
@@ -44,7 +44,6 @@ function searchWhere(q: string): Prisma.UserWhereInput {
   }
 }
 
-// FR-09
 export async function listUsers(actor: AuthUser, query: ListUsersQuery) {
   // note: Receptionist chỉ được tra cứu hội viên (đúng phạm vi quyền); Manager xem được mọi role
   if (actor.role === 'RECEPTIONIST' && query.role && query.role !== 'MEMBER') {
@@ -64,7 +63,6 @@ export async function listUsers(actor: AuthUser, query: ListUsersQuery) {
   })
 }
 
-// FR-06
 export async function changeStatus(actor: AuthUser, userId: number, input: ChangeUserStatusInput, ipAddress?: string) {
   // note: không cho tự khóa mình, tránh trung tâm mất tài khoản quản trị duy nhất
   if (actor.id === userId) {

@@ -1,6 +1,6 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
 
-// FR-54: điểm vào duy nhất để module khác tạo thông báo. Gọi trong transaction của nghiệp vụ
+// Điểm vào duy nhất để module khác tạo thông báo. Gọi trong transaction của nghiệp vụ
 // (truyền tx) để thông báo chỉ được tạo khi thao tác chính thành công.
 
 type Db = Prisma.TransactionClient | PrismaClient

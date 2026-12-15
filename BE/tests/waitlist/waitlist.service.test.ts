@@ -4,7 +4,7 @@ const { prisma } = vi.hoisted(() => ({ prisma: {
   classWaitlistInvitation: { findUnique: vi.fn(), findFirst: vi.fn(), create: vi.fn(), updateMany: vi.fn() },
   serviceOrder: { create: vi.fn(), findMany: vi.fn(), updateMany: vi.fn(), findUniqueOrThrow: vi.fn(async () => ({ id: 1, memberId: 1, orderNumber: 'ORD-1', payments: [] })) }, orderItem: { create: vi.fn() },
   payment: { findMany: vi.fn(), updateMany: vi.fn() }, onlineTransaction: { updateMany: vi.fn() }, $transaction: vi.fn(),
-  // FR-54: offerNextInTransaction tạo thông báo mời cho người được chọn
+  // OfferNextInTransaction tạo thông báo mời cho người được chọn
   notification: { createMany: vi.fn(async () => ({ count: 1 })) },
   $queryRaw: vi.fn(),
 } }))
@@ -12,7 +12,7 @@ vi.mock('@prisma/client', () => ({ PrismaClient: vi.fn(function PrismaClientMock
 import { WaitlistService } from '../../src/modules/waitlist/waitlist.service.js'
 const service = new WaitlistService()
 const fullClass = () => ({ id: 1, status: 'OPEN', capacity: 1, _count: { registrations: 1 } })
-describe('FR-25 / FR-26 Waitlist', () => {
+describe('Waitlist', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     prisma.$queryRaw.mockResolvedValue([{ id: 1 }])

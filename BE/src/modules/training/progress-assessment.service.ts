@@ -75,7 +75,7 @@ function contextError() {
   return new HttpError(403, BR_MESSAGES.BR46, 'ASSESSMENT_CONTEXT_INVALID')
 }
 
-// BR-46: ngữ cảnh phải thuộc đúng Member và do chính Coach này phụ trách
+// Ngữ cảnh phải thuộc đúng Member và do chính Coach này phụ trách
 async function assertCoachOwnsContext(
   coachId: number,
   input: CreateAssessmentInput,

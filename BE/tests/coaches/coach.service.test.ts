@@ -9,7 +9,7 @@ vi.mock('@prisma/client', () => ({ PrismaClient: vi.fn(function PrismaClientMock
 import { CoachService } from '../../src/modules/coaches/coach.service.js'
 const service = new CoachService()
 const slot = { dayOfWeek: 2, startTime: '09:00', endTime: '11:00', effectiveFrom: '2026-10-01' }
-describe('FR-14 Coach availability', () => {
+describe('Coach availability', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     prisma.coach.findUnique.mockResolvedValue({ userId: 7 })

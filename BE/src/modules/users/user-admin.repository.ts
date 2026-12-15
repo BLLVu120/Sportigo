@@ -35,7 +35,7 @@ type StatusChange = {
   verifyEmail?: boolean
 }
 
-// FR-06: đổi trạng thái + thu hồi phiên + audit + thông báo trong một transaction
+// Đổi trạng thái + thu hồi phiên + audit + thông báo trong một transaction
 export function changeUserStatus(change: StatusChange) {
   return prisma.$transaction(async (tx) => {
     // note: điều kiện status = trạng thái vừa đọc → nếu Manager khác vừa đổi trước thì count = 0, không ghi đè

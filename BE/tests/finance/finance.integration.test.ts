@@ -38,7 +38,7 @@ async function createGroupOrder(options: { memberId?: number; price?: number } =
   return { member, memberId, sport, coach, groupClass, registration, order }
 }
 
-describe.skipIf(!hasTestDatabase)('FR-37–46, FR-57–60 Finance integration', () => {
+describe.skipIf(!hasTestDatabase)('Finance integration', () => {
   beforeEach(resetDatabase)
   afterAll(() => prisma.$disconnect())
 
@@ -261,7 +261,7 @@ describe.skipIf(!hasTestDatabase)('FR-37–46, FR-57–60 Finance integration', 
       .post(`/api/payments/${payment.id}/refund-requests`)
       .set('Authorization', scenario.member!.auth)
       .send({ requestedAmount: 400_000, reason: 'Hủy lớp đúng chính sách hoàn tiền' })
-    // BR-40: không được duyệt thẳng từ REQUESTED
+    // Không được duyệt thẳng từ REQUESTED
     const skipped = await request(app)
       .patch(`/api/refund-requests/${requested.body.id}/review`)
       .set('Authorization', manager.auth)

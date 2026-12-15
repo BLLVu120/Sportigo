@@ -69,7 +69,7 @@ beforeEach(() => {
   })
 })
 
-describe('FR-05 Đổi email - bước 1 gửi OTP', () => {
+describe('Đổi email - bước 1 gửi OTP', () => {
   const start = (body: object) => request(app).post('/users/me/email-change').set('Authorization', auth()).send(body)
 
   it('đúng mật khẩu: lưu hash OTP (không lưu mã gốc), gửi mail tới email MỚI, chưa đổi email', async () => {
@@ -113,7 +113,7 @@ describe('FR-05 Đổi email - bước 1 gửi OTP', () => {
   })
 })
 
-describe('FR-05 Đổi email - bước 2 xác nhận OTP', () => {
+describe('Đổi email - bước 2 xác nhận OTP', () => {
   const confirm = (code: string) => request(app).post('/users/me/email-change/confirm').set('Authorization', auth()).send({ code })
 
   it('đúng OTP: đổi email, ghi emailVerifiedAt và audit EMAIL_CHANGED, trả hồ sơ mới', async () => {

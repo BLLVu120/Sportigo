@@ -103,7 +103,7 @@ export function ManagerAvailability() {
               { key: 'o', header: 'Đổi từ → sang', render: (r) => <span className="row" style={{ ['--gap' as string]: '6px', flexWrap: 'nowrap' }}><Chip tone="gray">{DAY_SHORT[r.oldDayOfWeek]} · {r.oldShiftCode}</Chip>→<Chip tone="blue">{DAY_SHORT[r.newDayOfWeek]} · {r.newShiftCode}</Chip></span> },
               { key: 'r', header: 'Lý do', render: (r) => <span className="small">{r.reason}</span> },
               { key: 's', header: 'Trạng thái', render: (r) => <StatusChip status={r.status} /> },
-              { key: 'x', header: '', className: 'actions', render: (r) => r.status === 'SUBMITTED' ? <div className="row"><Button size="sm" variant="secondary" onClick={() => setReview({ kind: 'change', id: r.id, decision: 'REJECT', label: r.coach.user.displayName })}><X />Từ chối</Button><Button size="sm" loading={act.isPending && act.variables?.id === r.id && act.variables.decision === 'APPROVE'} onClick={() => act.mutate({ kind: 'change', id: r.id, decision: 'APPROVE' })}><Check />Duyệt</Button></div> : r.status === 'REJECTED' ? <Button size="sm" variant="secondary" onClick={() => setRejected(r)}><Eye />Xem chi tiết</Button> : null },
+              { key: 'x', header: 'Thao tác', className: 'actions', render: (r) => r.status === 'SUBMITTED' ? <div className="row"><Button size="sm" variant="secondary" onClick={() => setReview({ kind: 'change', id: r.id, decision: 'REJECT', label: r.coach.user.displayName })}><X />Từ chối</Button><Button size="sm" loading={act.isPending && act.variables?.id === r.id && act.variables.decision === 'APPROVE'} onClick={() => act.mutate({ kind: 'change', id: r.id, decision: 'APPROVE' })}><Check />Duyệt</Button></div> : r.status === 'REJECTED' ? <Button size="sm" variant="secondary" onClick={() => setRejected(r)}><Eye />Xem chi tiết</Button> : null },
             ]} />}
           </QueryState>
         </Card>
@@ -234,7 +234,7 @@ export function ManagerSessionCoaches() {
             { key: 'h', header: 'HLV dạy', render: (r) => r.actualCoach ? <b className="nowrap">{r.actualCoach.displayName}</b> : '—' },
             { key: 'rp', header: 'Thay cho', render: (r) => r.replacedCoach && r.classCoach ? <div className="nowrap"><b>{r.classCoach.displayName}</b><div className="xs text-orange">{r.coachAbsent ? 'HLV chính vắng' : 'Trung tâm đổi'}</div></div> : <span className="muted">—</span> },
             { key: 's', header: 'Trạng thái', render: (r) => <StatusChip status={r.status} /> },
-            { key: 'x', header: '', className: 'actions', render: (r) => <div className="row" style={{ justifyContent: 'flex-end' }}>{(r.replacedCoach || r.coachAbsent) && <Button size="sm" variant="secondary" onClick={() => setDetail(r)}><Eye />Xem chi tiết</Button>}{r.canChange ? <>{r.replacedCoach && <Button size="sm" variant="secondary" onClick={() => setRevert(r)}><Undo2 />Trả lại</Button>}<Button size="sm" variant="secondary" onClick={() => setTarget(r)}><Repeat2 />Dạy thay</Button></> : r.status === 'CANCELLED' ? null : <span className="xs muted">{r.lockReason ?? 'Đã khóa'}</span>}</div> },
+            { key: 'x', header: 'Thao tác', className: 'actions', render: (r) => <div className="row" style={{ justifyContent: 'flex-end' }}>{(r.replacedCoach || r.coachAbsent) && <Button size="sm" variant="secondary" onClick={() => setDetail(r)}><Eye />Xem chi tiết</Button>}{r.canChange ? <>{r.replacedCoach && <Button size="sm" variant="secondary" onClick={() => setRevert(r)}><Undo2 />Trả lại</Button>}<Button size="sm" variant="secondary" onClick={() => setTarget(r)}><Repeat2 />Dạy thay</Button></> : r.status === 'CANCELLED' ? null : <span className="xs muted">{r.lockReason ?? 'Đã khóa'}</span>}</div> },
           ]} />}
         </QueryState>
       </Card>
@@ -317,7 +317,7 @@ export function ManagerAbsences() {
               { key: 't', header: 'Buổi nghỉ', render: (r) => when(r.session.startsAt) },
               { key: 'r', header: 'Lý do', render: (r) => <span className="small">{r.reason}</span> },
               { key: 'st', header: 'Trạng thái', render: (r) => statusCell(r.status, r.makeupSession?.startsAt) },
-              { key: 'x', header: '', className: 'actions', render: (r) => r.status === 'PENDING' ? <div className="row"><Button size="sm" variant="secondary" onClick={() => setReview({ id: r.id, approve: false })}><X />Từ chối</Button><Button size="sm" onClick={() => setReview({ id: r.id, approve: true })}><Check />Duyệt</Button></div>
+              { key: 'x', header: 'Thao tác', className: 'actions', render: (r) => r.status === 'PENDING' ? <div className="row"><Button size="sm" variant="secondary" onClick={() => setReview({ id: r.id, approve: false })}><X />Từ chối</Button><Button size="sm" onClick={() => setReview({ id: r.id, approve: true })}><Check />Duyệt</Button></div>
                 : r.status === 'APPROVED' && !r.makeupSessionId ? <Button size="sm" variant="secondary" onClick={() => setMakeup({ id: r.id, coachId: r.coachId, roomId: r.session.roomId, startsAt: r.session.startsAt, endsAt: r.session.endsAt, title: r.session.groupClass.name })}><CalendarCheck />Xếp bù</Button> : r.status === 'REJECTED' ? <Button size="sm" variant="secondary" onClick={() => setAbsDetail({ coach: r.coach.user.displayName, title: r.session.groupClass.name, startsAt: r.session.startsAt, reason: r.reason, reviewReason: r.reviewReason })}><Eye />Xem chi tiết</Button> : null },
             ]} />}
           </QueryState>
@@ -329,7 +329,7 @@ export function ManagerAbsences() {
               { key: 't', header: 'Buổi nghỉ', render: (r) => when(r.originalStartsAt) },
               { key: 'r', header: 'Lý do', render: (r) => <span className="small">{r.reason}</span> },
               { key: 'st', header: 'Trạng thái', render: (r) => statusCell(r.status, r.makeupStartsAt) },
-              { key: 'x', header: '', className: 'actions', render: (r) => r.status === 'PENDING' ? <div className="row"><Button size="sm" variant="secondary" onClick={() => setReview({ id: r.id, approve: false })}><X />Từ chối</Button><Button size="sm" onClick={() => setReview({ id: r.id, approve: true })}><Check />Duyệt</Button></div>
+              { key: 'x', header: 'Thao tác', className: 'actions', render: (r) => r.status === 'PENDING' ? <div className="row"><Button size="sm" variant="secondary" onClick={() => setReview({ id: r.id, approve: false })}><X />Từ chối</Button><Button size="sm" onClick={() => setReview({ id: r.id, approve: true })}><Check />Duyệt</Button></div>
                 : r.status === 'APPROVED' && !r.makeupStartsAt ? <Button size="sm" variant="secondary" onClick={() => setMakeup({ id: r.id, coachId: r.coachId, roomId: r.schedule.roomId, startsAt: r.originalStartsAt, endsAt: r.originalEndsAt, title: r.schedule.enrollment.privateCourse?.name ?? 'Buổi 1–1' })}><CalendarCheck />Xếp bù</Button> : r.status === 'REJECTED' ? <Button size="sm" variant="secondary" onClick={() => setAbsDetail({ coach: r.coach.user.displayName, title: r.schedule.enrollment.privateCourse?.name ?? 'Khóa 1–1', member: r.schedule.enrollment.member?.user?.displayName, startsAt: r.originalStartsAt, reason: r.reason, reviewReason: r.reviewReason })}><Eye />Xem chi tiết</Button> : null },
             ]} />}
           </QueryState>
@@ -432,7 +432,7 @@ export function ManagerShifts() {
                   { key: 'r', header: 'Lý do', render: (r) => <span className="small">{r.reason}</span> },
                   ...(adjStatus === 'PENDING' ? [] : [{ key: 's', header: 'Trạng thái', render: (r: Adjustment) => <StatusChip status={r.status} /> }]),
                   { key: 't', header: 'Gửi lúc', render: (r) => <div className="nowrap"><b>{time(r.createdAt)}</b><div className="xs muted">{date(r.createdAt)}</div></div> },
-                  { key: 'x', header: '', className: 'actions', render: (r) => r.status === 'REJECTED' ? <Button size="sm" variant="secondary" onClick={() => setAdjDetail(r)}><Eye />Xem chi tiết</Button> : r.status !== 'PENDING' ? null : <div className="row" style={{ flexWrap: 'nowrap' }}><Button size="sm" variant="secondary" onClick={() => setReject(r)}><X />Từ chối</Button><Button size="sm" loading={approve.isPending && approve.variables === r.id} onClick={() => approve.mutate(r.id)}><Check />Duyệt</Button></div> },
+                  { key: 'x', header: 'Thao tác', className: 'actions', render: (r) => r.status === 'REJECTED' ? <Button size="sm" variant="secondary" onClick={() => setAdjDetail(r)}><Eye />Xem chi tiết</Button> : r.status !== 'PENDING' ? null : <div className="row" style={{ flexWrap: 'nowrap' }}><Button size="sm" variant="secondary" onClick={() => setReject(r)}><X />Từ chối</Button><Button size="sm" loading={approve.isPending && approve.variables === r.id} onClick={() => approve.mutate(r.id)}><Check />Duyệt</Button></div> },
                 ]} />
             )
           }}

@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { dateOnlySchema } from './users.schema.js'
 
-// FR-08: Receptionist tạo tài khoản Member tại quầy; mật khẩu do hội viên tự đặt sau khi xác minh email
+// Receptionist tạo tài khoản Member tại quầy; mật khẩu do hội viên tự đặt sau khi xác minh email
 export const createMemberSchema = z
   .object({
     displayName: z.string().trim().min(2).max(80),

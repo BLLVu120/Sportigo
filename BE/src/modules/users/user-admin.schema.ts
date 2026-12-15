@@ -3,7 +3,7 @@ import { z } from 'zod'
 const ROLE_NAMES = ['CENTER_MANAGER', 'RECEPTIONIST', 'COACH', 'MEMBER'] as const
 const USER_STATUSES = ['ACTIVE', 'LOCKED', 'INACTIVE'] as const
 
-// FR-09: tìm và lọc người dùng
+// Tìm và lọc người dùng
 export const listUsersSchema = z
   .object({
     // note: một ô tìm kiếm chung cho tên, email, số điện thoại hoặc mã (mã hội viên / mã Coach)
@@ -19,7 +19,7 @@ export type ListUsersQuery = z.infer<typeof listUsersSchema>
 
 export const userIdSchema = z.object({ id: z.coerce.number().int().positive() })
 
-// FR-06: ACTIVE dùng cho cả mở khóa và kích hoạt thủ công tài khoản INACTIVE.
+// ACTIVE dùng cho cả mở khóa và kích hoạt thủ công tài khoản INACTIVE.
 export const changeUserStatusSchema = z
   .object({
     status: z.enum(['ACTIVE', 'LOCKED']),

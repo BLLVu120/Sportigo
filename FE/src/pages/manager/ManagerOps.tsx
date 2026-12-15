@@ -10,7 +10,7 @@ import { useForm } from '@/lib/form'
 import { sportImage } from '@/lib/images'
 
 type Sport = { id: number; name: string; description?: string | null; imageUrl?: string | null; isActive: boolean; passingScore?: string | number | null }
-type Room = { id: number; code: string; name: string; capacity: number; location?: string | null; status: string }
+type Room = { id: number; code: string; name: string; capacity: number; location?: string | null; imageUrl?: string | null; status: string }
 type CoachOpt = { userId: number; user: { id: number; displayName: string; avatarUrl?: string | null }; coachSports: { sport: { id: number; name: string } }[] }
 
 const useSports = () => useApi<Sport[]>('/sports')
@@ -181,11 +181,11 @@ export function ManagerRooms() {
         <QueryState query={query} isEmpty={(d) => !d.filter(match).length} empty={<Empty icon={<Warehouse />} title={all.length ? 'Không có phòng phù hợp' : 'Chưa có phòng'}>{all.length ? 'Thử từ khóa hoặc trạng thái khác.' : undefined}</Empty>}>
           {(list) => <DataTable rows={list.filter(match)} rowKey={(r) => r.id} columns={[
             { key: 'c', header: 'Mã', render: (r) => <Chip tone="ink">{r.code}</Chip> },
-            { key: 'n', header: 'Tên phòng', render: (r) => <b>{r.name}</b> },
+            { key: 'n', header: 'Tên phòng', render: (r) => <div className="row" style={{ ['--gap' as string]: '10px', flexWrap: 'nowrap' }}><span className="room-thumb">{r.imageUrl ? <img src={r.imageUrl} alt="" loading="lazy" /> : <Warehouse aria-hidden="true" />}</span><b>{r.name}</b></div> },
             { key: 'cap', header: 'Sức chứa', render: (r) => `${r.capacity} người` },
             { key: 'l', header: 'Vị trí', render: (r) => <span className="muted small">{r.location ?? '—'}</span> },
             { key: 's', header: 'Trạng thái', render: (r) => <StatusChip status={r.status} /> },
-            { key: 'x', header: '', className: 'actions', render: (r) => <div className="row"><Button size="sm" variant="secondary" onClick={() => setEdit(r)}><Pencil />Sửa</Button><Button size="sm" variant="danger-soft" className="is-outlined" onClick={() => setDel(r)}><Trash2 />Xóa</Button></div> },
+            { key: 'x', header: 'Thao tác', className: 'actions', render: (r) => <div className="row"><Button size="sm" variant="secondary" onClick={() => setEdit(r)}><Pencil />Sửa</Button><Button size="sm" variant="danger-soft" className="is-outlined" onClick={() => setDel(r)}><Trash2 />Xóa</Button></div> },
           ]} />}
         </QueryState>
       </Card>
@@ -196,10 +196,10 @@ export function ManagerRooms() {
 }
 
 function RoomForm({ room, onClose }: { room: Room | null; onClose: () => void }) {
-  const form = useForm({ code: room?.code ?? '', name: room?.name ?? '', capacity: String(room?.capacity ?? 20), location: room?.location ?? '', status: room?.status ?? 'AVAILABLE' }, (v) => ({
+  const form = useForm({ code: room?.code ?? '', name: room?.name ?? '', capacity: String(room?.capacity ?? 20), location: room?.location ?? '', imageUrl: room?.imageUrl ?? '', status: room?.status ?? 'AVAILABLE' }, (v) => ({
     code: !v.code.trim() ? 'Nhập mã phòng' : undefined, name: !v.name.trim() ? 'Nhập tên phòng' : undefined, capacity: !(Number(v.capacity) > 0) ? 'Sức chứa phải lớn hơn 0' : undefined,
   }))
-  const save = useAction(() => { const v = form.values; const body = { code: v.code.trim(), name: v.name.trim(), capacity: Number(v.capacity), location: v.location.trim() || null, status: v.status }; return room ? api.put(`/rooms/${room.id}`, body) : api.post('/rooms', body) }, { success: 'Đã lưu phòng', invalidate: ['/rooms'], silentError: true, onSuccess: onClose })
+  const save = useAction(() => { const v = form.values; const body = { code: v.code.trim(), name: v.name.trim(), capacity: Number(v.capacity), location: v.location.trim() || null, imageUrl: v.imageUrl || null, status: v.status }; return room ? api.put(`/rooms/${room.id}`, body) : api.post('/rooms', body) }, { success: 'Đã lưu phòng', invalidate: ['/rooms'], silentError: true, onSuccess: onClose })
   return (
     <Modal open onClose={onClose} title={room ? 'Sửa phòng' : 'Thêm phòng'} footer={<><Button variant="secondary" onClick={onClose}>Hủy</Button><Button loading={save.isPending} onClick={() => { if (form.check()) save.mutate(undefined, { onError: (e) => form.applyApiError(e) }) }}>Lưu</Button></>}>
       <div className="stack">
@@ -211,6 +211,7 @@ function RoomForm({ room, onClose }: { room: Room | null; onClose: () => void })
           <Select label="Trạng thái" options={statusOptions(['AVAILABLE', 'MAINTENANCE', 'INACTIVE'], ROOM_STATUS_LABEL)} {...form.bind('status')} />
         </div>
         <Input label="Vị trí" placeholder="VD: Tầng 2, khu B" {...form.bind('location')} />
+        <ImageUpload label="Ảnh phòng" purpose="room" value={form.values.imageUrl} onChange={(u) => form.set('imageUrl', u ?? '')} />
       </div>
     </Modal>
   )
@@ -384,7 +385,7 @@ export function ManagerClassDetail() {
               { key: 't', header: 'Giờ', render: (r) => `${time(r.startsAt)}–${time(r.endsAt)}` },
               { key: 'r', header: 'Phòng', render: (r) => r.room?.name ?? '—' },
               { key: 's', header: 'Trạng thái', render: (r) => <span className="row" style={{ ['--gap' as string]: '6px', flexWrap: 'nowrap' }}><StatusChip status={r.status} />{!!r.changes?.length && <Chip tone="violet">Đã đổi lịch</Chip>}</span> },
-              { key: 'x', header: '', className: 'actions', render: (r) => <div className="row" style={{ justifyContent: 'flex-end' }}>{(r.status === 'CANCELLED' || !!r.changes?.length) && <Button size="sm" variant="secondary" onClick={() => setDetail(r)}><Eye />Xem chi tiết</Button>}{r.status === 'SCHEDULED' && new Date(r.startsAt) > new Date() && <><Button size="sm" variant="primary-soft" onClick={() => setChange(r)}><CalendarClock />Đổi lịch</Button><Button size="sm" variant="danger-soft" className="is-outlined" onClick={() => setCancelSession(r)}><X />Hủy buổi</Button></>}</div> },
+              { key: 'x', header: 'Thao tác', className: 'actions', render: (r) => <div className="row" style={{ justifyContent: 'flex-end' }}>{(r.status === 'CANCELLED' || !!r.changes?.length) && <Button size="sm" variant="secondary" onClick={() => setDetail(r)}><Eye />Xem chi tiết</Button>}{r.status === 'SCHEDULED' && new Date(r.startsAt) > new Date() && <><Button size="sm" variant="primary-soft" onClick={() => setChange(r)}><CalendarClock />Đổi lịch</Button><Button size="sm" variant="danger-soft" className="is-outlined" onClick={() => setCancelSession(r)}><X />Hủy buổi</Button></>}</div> },
             ]} />}
           </QueryState>
         </Card>
@@ -668,7 +669,7 @@ export function ManagerPlans() {
             { key: 'p', header: 'Giá', render: (r) => <b>{money(r.price)}</b> },
             { key: 'u', header: 'Đã bán', render: (r) => r._count?.subscriptions ?? '—' },
             { key: 's', header: 'Trạng thái', render: (r) => <StatusChip status={r.status} label={PLAN_STATUS_LABEL[r.status]} /> },
-            { key: 'x', header: '', className: 'actions', render: (r) => <div className="row"><Button size="sm" variant="secondary" onClick={() => setEdit(r)}><Pencil />Sửa</Button>{r.status === 'DRAFT' && <Button size="sm" variant="danger-soft" className="is-outlined" onClick={() => setDelPlan(r)}><Trash2 />Xóa</Button>}</div> },
+            { key: 'x', header: 'Thao tác', className: 'actions', render: (r) => <div className="row"><Button size="sm" variant="secondary" onClick={() => setEdit(r)}><Pencil />Sửa</Button>{r.status === 'DRAFT' && <Button size="sm" variant="danger-soft" className="is-outlined" onClick={() => setDelPlan(r)}><Trash2 />Xóa</Button>}</div> },
           ]} />}
         </QueryState>
       </Card>

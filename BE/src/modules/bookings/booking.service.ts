@@ -51,7 +51,7 @@ export class BookingService {
   }
 
   /**
-   * FR-21: Lọc và tìm kiếm lớp nhóm công khai (Phân trang)
+   * Lọc và tìm kiếm lớp nhóm công khai (Phân trang)
    */
   async getPublicClasses(filters: {
     sportId?: number
@@ -114,7 +114,7 @@ export class BookingService {
   }
 
   /**
-   * FR-22: Xem chi tiết lớp nhóm, lịch buổi học, học phí và số chỗ còn lại
+   * Xem chi tiết lớp nhóm, lịch buổi học, học phí và số chỗ còn lại
    */
   async getClassDetail(classId: number) {
     const [groupClass, pendingCount] = await Promise.all([prisma.groupClass.findUnique({
@@ -233,7 +233,7 @@ export class BookingService {
   }
 
   /**
-   * FR-23 & FR-24: Đăng ký lớp nhóm, kiểm tra cửa sổ đăng ký, chỉ tiêu và tạo Order thanh toán
+   * Đăng ký lớp nhóm, kiểm tra cửa sổ đăng ký, chỉ tiêu và tạo Order thanh toán
    */
   async registerClass(memberId: number, classId: number, holdMs = ONLINE_ORDER_HOLD_MS) {
     const now = new Date()
@@ -258,12 +258,12 @@ export class BookingService {
       throw new HttpError(404, 'Lớp học không tồn tại trong hệ thống.', 'CLASS_NOT_FOUND')
     }
 
-    // FR-24: Kiểm tra trạng thái lớp học
+    // Kiểm tra trạng thái lớp học
     if (groupClass.status !== ClassStatus.OPEN) {
       throw new HttpError(409, `Lớp học này hiện không mở đăng ký (Trạng thái: ${groupClass.status}).`, 'CLASS_NOT_OPEN')
     }
 
-    // FR-24: Kiểm tra cửa sổ đăng ký (Registration Window)
+    // Kiểm tra cửa sổ đăng ký (Registration Window)
     if (now < groupClass.registrationOpenAt) {
       throw new HttpError(409, 'Chưa đến thời gian mở đăng ký cho lớp học này.', 'REGISTRATION_NOT_OPEN')
     }
@@ -287,7 +287,7 @@ export class BookingService {
       throw new HttpError(409, 'Bạn đang có một vị trí hoạt động trong danh sách chờ lớp này.', 'ALREADY_WAITLISTED')
     }
 
-    // FR-24: Kiểm tra sức chứa & số chỗ còn lại (Capacity check)
+    // Kiểm tra sức chứa & số chỗ còn lại (Capacity check)
     const currentOccupied = groupClass._count.registrations
     if (currentOccupied >= groupClass.capacity) {
       throw new HttpError(409, 'Lớp học đã hết chỗ (Fully booked). Bạn có thể tham gia danh sách chờ (Waitlist).', 'CLASS_FULL')
@@ -441,7 +441,7 @@ export class BookingService {
     return this.registerClass(member.userId, classId)
   }
   /**
-   * FR-28: Hủy đăng ký theo thời hạn cấu hình tập trung
+   * Hủy đăng ký theo thời hạn cấu hình tập trung
    */
   async cancelClassRegistration(
     registrationId: number,

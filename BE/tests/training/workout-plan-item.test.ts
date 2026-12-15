@@ -21,7 +21,7 @@ type Item = {
   title: string
 }
 
-describe.skipIf(!hasTestDatabase)('FR-50 Mục trong giáo án', () => {
+describe.skipIf(!hasTestDatabase)('Mục trong giáo án', () => {
   let sportId: number
   let coach: Awaited<ReturnType<typeof createCoach>>
   let manager: Awaited<ReturnType<typeof createManager>>
@@ -59,7 +59,7 @@ describe.skipIf(!hasTestDatabase)('FR-50 Mục trong giáo án', () => {
     )
   }
 
-  it('FR-50: thêm mục với tuần, buổi, thứ tự và thông số', async () => {
+  it('Thêm mục với tuần, buổi, thứ tự và thông số', async () => {
     const plan = await newPlan()
     const response = await addItem(plan.id, {
       weekNumber: 1,
@@ -80,7 +80,7 @@ describe.skipIf(!hasTestDatabase)('FR-50 Mục trong giáo án', () => {
     })
   })
 
-  it('FR-50: bỏ trống itemOrder thì tự xếp cuối tuần/buổi', async () => {
+  it('Bỏ trống itemOrder thì tự xếp cuối tuần/buổi', async () => {
     const plan = await newPlan(2)
     const response = await addItem(plan.id, { weekNumber: 1, sessionNumber: 1 })
 
@@ -88,7 +88,7 @@ describe.skipIf(!hasTestDatabase)('FR-50 Mục trong giáo án', () => {
     expect(response.body.itemOrder).toBe(3)
   })
 
-  it('FR-50 / BR-45: tạo mục trùng tuần/buổi/thứ tự trả 409', async () => {
+  it('Tạo mục trùng tuần/buổi/thứ tự trả 409', async () => {
     const plan = await newPlan(1)
     const response = await addItem(plan.id, {
       weekNumber: 1,
@@ -101,7 +101,7 @@ describe.skipIf(!hasTestDatabase)('FR-50 Mục trong giáo án', () => {
     expect(response.body.message).toBe(BR45)
   })
 
-  it('FR-50: sửa nội dung và thông số của mục', async () => {
+  it('Sửa nội dung và thông số của mục', async () => {
     const plan = await newPlan(1)
     const [item] = await prisma.workoutPlanItem.findMany({
       where: { workoutPlanId: plan.id },
@@ -116,7 +116,7 @@ describe.skipIf(!hasTestDatabase)('FR-50 Mục trong giáo án', () => {
     expect(response.body.durationMinutes).toBe(15)
   })
 
-  it('FR-50 / BR-45: sửa thứ tự trùng với mục khác trả 409', async () => {
+  it('Sửa thứ tự trùng với mục khác trả 409', async () => {
     const plan = await newPlan(2)
     const items = await prisma.workoutPlanItem.findMany({
       where: { workoutPlanId: plan.id },
@@ -131,7 +131,7 @@ describe.skipIf(!hasTestDatabase)('FR-50 Mục trong giáo án', () => {
     expect(response.body.message).toBe(BR45)
   })
 
-  it('FR-50: tuần vượt thời lượng giáo án trả 422', async () => {
+  it('Tuần vượt thời lượng giáo án trả 422', async () => {
     const plan = await newPlan()
     const response = await addItem(plan.id, { weekNumber: 9, sessionNumber: 1 })
 
@@ -139,7 +139,7 @@ describe.skipIf(!hasTestDatabase)('FR-50 Mục trong giáo án', () => {
     expect(response.body.code).toBe('WEEK_OUT_OF_RANGE')
   })
 
-  it('FR-50 / BR-45: sắp xếp lại thứ tự các mục trong cùng tuần/buổi', async () => {
+  it('Sắp xếp lại thứ tự các mục trong cùng tuần/buổi', async () => {
     const plan = await newPlan(3)
     const items = await prisma.workoutPlanItem.findMany({
       where: { workoutPlanId: plan.id },
@@ -161,7 +161,7 @@ describe.skipIf(!hasTestDatabase)('FR-50 Mục trong giáo án', () => {
     expect(await listTitles(plan.id)).toEqual(['Bài 3#1', 'Bài 1#2', 'Bài 2#3'])
   })
 
-  it('FR-50: reorder thiếu mục hoặc thứ tự không liên tục trả 422', async () => {
+  it('Reorder thiếu mục hoặc thứ tự không liên tục trả 422', async () => {
     const plan = await newPlan(3)
     const items = await prisma.workoutPlanItem.findMany({
       where: { workoutPlanId: plan.id },
@@ -192,7 +192,7 @@ describe.skipIf(!hasTestDatabase)('FR-50 Mục trong giáo án', () => {
     expect(await listTitles(plan.id)).toEqual(['Bài 1#1', 'Bài 2#2', 'Bài 3#3'])
   })
 
-  it('FR-50: reorder các mục khác tuần/buổi trả 422', async () => {
+  it('Reorder các mục khác tuần/buổi trả 422', async () => {
     const plan = await newPlan(1)
     const other = await addItem(plan.id, { weekNumber: 2, sessionNumber: 1 })
     const [first] = await prisma.workoutPlanItem.findMany({
@@ -212,7 +212,7 @@ describe.skipIf(!hasTestDatabase)('FR-50 Mục trong giáo án', () => {
     expect(response.body.code).toBe('ITEMS_NOT_SAME_SLOT')
   })
 
-  it('FR-50 / BR-45: xóa mục rồi đánh lại thứ tự liên tục', async () => {
+  it('Xóa mục rồi đánh lại thứ tự liên tục', async () => {
     const plan = await newPlan(3)
     const items = await prisma.workoutPlanItem.findMany({
       where: { workoutPlanId: plan.id },
@@ -226,7 +226,7 @@ describe.skipIf(!hasTestDatabase)('FR-50 Mục trong giáo án', () => {
     expect(await listTitles(plan.id)).toEqual(['Bài 1#1', 'Bài 3#2'])
   })
 
-  it('FR-50: không xóa mục cuối cùng của giáo án ACTIVE', async () => {
+  it('Không xóa mục cuối cùng của giáo án ACTIVE', async () => {
     const plan = await newPlan(1, 'ACTIVE')
     const [item] = await prisma.workoutPlanItem.findMany({
       where: { workoutPlanId: plan.id },
@@ -239,7 +239,7 @@ describe.skipIf(!hasTestDatabase)('FR-50 Mục trong giáo án', () => {
     expect(response.body.code).toBe('PLAN_NEEDS_ITEMS')
   })
 
-  it('FR-50: mục không thuộc giáo án trả 404', async () => {
+  it('Mục không thuộc giáo án trả 404', async () => {
     const planA = await newPlan(1)
     const planB = await newPlan(1)
     const [itemOfB] = await prisma.workoutPlanItem.findMany({
@@ -253,7 +253,7 @@ describe.skipIf(!hasTestDatabase)('FR-50 Mục trong giáo án', () => {
     expect(response.status).toBe(404)
   })
 
-  it('FR-50 / BR-06: Manager được xem nhưng không được thêm mục', async () => {
+  it('Manager được xem nhưng không được thêm mục', async () => {
     const plan = await newPlan(1)
     const read = await request(app)
       .get(itemsUrl(plan.id))

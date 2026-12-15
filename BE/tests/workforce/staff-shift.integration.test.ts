@@ -8,8 +8,8 @@ import { DAY as DAY_MS, HOUR, createCoach, createManager, createReceptionist, re
 
 const MINUTE = 60 * 1000
 
-// FR-67: ca làm và chấm công lễ tân – test với database thật
-describe.skipIf(!hasTestDatabase)('FR-67 Ca làm và chấm công lễ tân', () => {
+// Ca làm và chấm công lễ tân – test với database thật
+describe.skipIf(!hasTestDatabase)('Ca làm và chấm công lễ tân', () => {
   let manager: Awaited<ReturnType<typeof createManager>>
   let receptionist: Awaited<ReturnType<typeof createReceptionist>>
   let otherReceptionist: Awaited<ReturnType<typeof createReceptionist>>

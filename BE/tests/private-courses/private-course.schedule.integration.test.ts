@@ -15,7 +15,7 @@ import {
 
 const service = new PrivateCourseService()
 
-describe.skipIf(!hasTestDatabase)('FR-29 private-course recurring schedule integration', () => {
+describe.skipIf(!hasTestDatabase)('Private-course recurring schedule integration', () => {
   beforeEach(resetDatabase)
   afterAll(() => prisma.$disconnect())
 

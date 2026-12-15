@@ -39,7 +39,7 @@ export function ManagerUsers() {
               { key: 'c', header: 'Mã hội viên', render: (r) => <span className="mono small">{r.code ?? '—'}</span> },
               { key: 'p', header: 'SĐT', render: (r) => r.phone ?? '—' },
               { key: 's', header: 'Trạng thái', render: (r) => <StatusChip status={r.status} /> },
-              { key: 'x', header: '', className: 'actions', render: (r) => <div className="row" onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()}>
+              { key: 'x', header: 'Thao tác', className: 'actions', render: (r) => <div className="row" onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()}>
                 {r.status === 'LOCKED' || r.status === 'INACTIVE'
                   ? <Button size="sm" variant="primary-soft" onClick={() => setTarget({ user: r, to: 'ACTIVE' })}><Unlock />Mở khóa</Button>
                   : <Button size="sm" variant="violet-soft" onClick={() => setTarget({ user: r, to: 'LOCKED' })}><Lock />Khóa</Button>}
@@ -92,7 +92,7 @@ export function ManagerStaff() {
               { key: 'r', header: 'Vai trò', render: (r) => <Chip tone={r.role === 'COACH' ? 'lime' : 'sky'}>{ROLE_LABEL[r.role]}</Chip> },
               { key: 'h', header: 'Ngày vào làm', render: (r) => r.hiredAt ? date(r.hiredAt) : '—' },
               { key: 's', header: 'Trạng thái', render: (r) => <div className="row" style={{ ['--gap' as string]: '4px' }}><StatusChip status={r.status} />{r.coachStatus && r.coachStatus !== 'ACTIVE' && <StatusChip status={r.coachStatus} />}{!r.emailVerified && <Chip tone="orange">Chưa xác minh email</Chip>}</div> },
-              { key: 'x', header: '', className: 'actions', render: (r) => <div className="row"><Button size="sm" variant="primary-soft" onClick={() => setPay(r)}><Wallet />Lương</Button></div> },
+              { key: 'x', header: 'Thao tác', className: 'actions', render: (r) => <div className="row"><Button size="sm" variant="primary-soft" onClick={() => setPay(r)}><Wallet />Lương</Button></div> },
             ]} />
             <Pagination page={page} pageSize={20} total={totalOf(d)} onChange={setPage} />
           </>}

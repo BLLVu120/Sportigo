@@ -16,7 +16,7 @@ import {
 
 const BR44 = 'Giáo án không cùng môn hoặc chưa được kích hoạt.'
 
-describe.skipIf(!hasTestDatabase)('FR-51 Gán giáo án cho khóa 1-1', () => {
+describe.skipIf(!hasTestDatabase)('Gán giáo án cho khóa 1-1', () => {
   let sportId: number
   let otherSportId: number
   let courseId: number
@@ -69,7 +69,7 @@ describe.skipIf(!hasTestDatabase)('FR-51 Gán giáo án cho khóa 1-1', () => {
       .set('Authorization', auth)
       .send({ workoutPlanId })
 
-  it('FR-51 / BR-44: Coach phụ trách gán giáo án ACTIVE đúng môn', async () => {
+  it('Coach phụ trách gán giáo án ACTIVE đúng môn', async () => {
     const enrollment = await newEnrollment()
     const plan = await newPlan()
     const response = await assign(enrollment.id, plan.id)
@@ -81,7 +81,7 @@ describe.skipIf(!hasTestDatabase)('FR-51 Gán giáo án cho khóa 1-1', () => {
     expect(response.body.assignedAt).toBeDefined()
   })
 
-  it('FR-51 / BR-44: gán giáo án sai môn trả 422', async () => {
+  it('Gán giáo án sai môn trả 422', async () => {
     const enrollment = await newEnrollment()
     const plan = await newPlan({ sport: otherSportId })
     const response = await assign(enrollment.id, plan.id)
@@ -91,7 +91,7 @@ describe.skipIf(!hasTestDatabase)('FR-51 Gán giáo án cho khóa 1-1', () => {
     expect(response.body.message).toBe(BR44)
   })
 
-  it('FR-51 / BR-44: gán giáo án chưa ACTIVE trả 422', async () => {
+  it('Gán giáo án chưa ACTIVE trả 422', async () => {
     const enrollment = await newEnrollment()
     const plan = await newPlan({ status: 'DRAFT' })
     const response = await assign(enrollment.id, plan.id)
@@ -100,7 +100,7 @@ describe.skipIf(!hasTestDatabase)('FR-51 Gán giáo án cho khóa 1-1', () => {
     expect(response.body.message).toBe(BR44)
   })
 
-  it('FR-51: Coach không phụ trách enrollment bị 403', async () => {
+  it('Coach không phụ trách enrollment bị 403', async () => {
     const enrollment = await newEnrollment()
     const plan = await newPlan()
     const response = await assign(enrollment.id, plan.id, otherCoach.auth)
@@ -108,7 +108,7 @@ describe.skipIf(!hasTestDatabase)('FR-51 Gán giáo án cho khóa 1-1', () => {
     expect(response.status).toBe(403)
   })
 
-  it('FR-51: gán trùng giáo án đang hoạt động trả 409', async () => {
+  it('Gán trùng giáo án đang hoạt động trả 409', async () => {
     const enrollment = await newEnrollment()
     const plan = await newPlan()
     await assign(enrollment.id, plan.id)
@@ -118,7 +118,7 @@ describe.skipIf(!hasTestDatabase)('FR-51 Gán giáo án cho khóa 1-1', () => {
     expect(duplicate.body.code).toBe('PLAN_ALREADY_ASSIGNED')
   })
 
-  it('FR-51: một khóa 1-1 có thể có nhiều giáo án cùng lúc', async () => {
+  it('Một khóa 1-1 có thể có nhiều giáo án cùng lúc', async () => {
     const enrollment = await newEnrollment()
     const first = await assign(enrollment.id, (await newPlan()).id)
     const second = await assign(enrollment.id, (await newPlan()).id)
@@ -131,7 +131,7 @@ describe.skipIf(!hasTestDatabase)('FR-51 Gán giáo án cho khóa 1-1', () => {
     expect(list.body).toHaveLength(2)
   })
 
-  it('FR-51: gán lại giáo án đã kết thúc thì kích hoạt lại bản ghi cũ', async () => {
+  it('Gán lại giáo án đã kết thúc thì kích hoạt lại bản ghi cũ', async () => {
     const enrollment = await newEnrollment()
     const plan = await newPlan()
     const first = await assign(enrollment.id, plan.id)
@@ -146,7 +146,7 @@ describe.skipIf(!hasTestDatabase)('FR-51 Gán giáo án cho khóa 1-1', () => {
     expect(again.body.status).toBe('ACTIVE')
   })
 
-  it('FR-51: enrollment chưa ACTIVE trả 409', async () => {
+  it('Enrollment chưa ACTIVE trả 409', async () => {
     const enrollment = await newEnrollment('PENDING_PAYMENT')
     const response = await assign(enrollment.id, (await newPlan()).id)
 
@@ -154,7 +154,7 @@ describe.skipIf(!hasTestDatabase)('FR-51 Gán giáo án cho khóa 1-1', () => {
     expect(response.body.code).toBe('ENROLLMENT_NOT_ACTIVE')
   })
 
-  it('FR-51: enrollment hoặc giáo án không tồn tại trả 404', async () => {
+  it('Enrollment hoặc giáo án không tồn tại trả 404', async () => {
     const enrollment = await newEnrollment()
     const noEnrollment = await assign(999_999, (await newPlan()).id)
     const noPlan = await assign(enrollment.id, 999_999)
@@ -163,7 +163,7 @@ describe.skipIf(!hasTestDatabase)('FR-51 Gán giáo án cho khóa 1-1', () => {
     expect(noPlan.status).toBe(404)
   })
 
-  it('FR-51: Member chủ enrollment và Manager được xem; Member khác bị 403', async () => {
+  it('Member chủ enrollment và Manager được xem; Member khác bị 403', async () => {
     const enrollment = await newEnrollment()
     await assign(enrollment.id, (await newPlan()).id)
     const url = `/api/private-enrollments/${enrollment.id}/plans`

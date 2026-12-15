@@ -28,7 +28,7 @@ vi.mock('@prisma/client', () => ({
 }))
 import { SessionService } from '../../src/modules/class-sessions/session.service.js'
 const service = new SessionService()
-describe('FR-17–FR-20 Class session scheduling', () => {
+describe('Class session scheduling', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     prisma.notification.createMany.mockResolvedValue({ count: 1 })

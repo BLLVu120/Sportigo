@@ -14,7 +14,7 @@ const dateOnly = z
   // note: chặn ngày không tồn tại như 2026-02-30 (Date tự lăn sang tháng sau nên chuỗi sẽ khác)
   .refine((value) => new Date(`${value}T00:00:00.000Z`).toISOString().startsWith(value), 'Ngày không hợp lệ')
 
-// FR-65: khoảng thời gian xem hiệu suất; bỏ trống thì mặc định từ đầu tháng tới hôm nay
+// Khoảng thời gian xem hiệu suất; bỏ trống thì mặc định từ đầu tháng tới hôm nay
 export const staffPerformanceQuerySchema = z
   .object({ from: dateOnly.optional(), to: dateOnly.optional() })
   .strict()

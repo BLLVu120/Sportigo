@@ -55,3 +55,12 @@ export function sportImage(name?: string | null, seed = 0, remote?: string | nul
 }
 
 export const coachImage = (seed: number, remote?: string | null) => remote || IMG.coaches[Math.abs(seed) % IMG.coaches.length]
+
+/** Cơ sở vật chất chưa có ảnh riêng: chọn ảnh minh họa theo tên (hồ bơi, gym, sân…) */
+const FACILITY_IMAGE_RULES: [RegExp, number][] = [
+  [/bơi|hồ|pool/i, 0], [/gym|thể lực|sức mạnh|tạ|cardio/i, 1], [/bóng|rổ|court|đa năng/i, 2],
+  [/yoga|studio|múa|aerobic/i, 3], [/tennis|cầu lông|pickleball/i, 4], [/võ|boxing|đấu/i, 5],
+]
+export function facilityImage(name: string, seed = 0, remote?: string | null) {
+  return remote || IMG.facilities[FACILITY_IMAGE_RULES.find(([re]) => re.test(name))?.[1] ?? Math.abs(seed) % IMG.facilities.length]
+}

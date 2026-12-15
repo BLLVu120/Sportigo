@@ -24,7 +24,7 @@ app.use(errorHandler)
 
 const auth = (userId: number, role = 'MEMBER') => `Bearer ${createAccessToken({ userId, role })}`
 
-describe('FR-54 Thông báo', () => {
+describe('Thông báo', () => {
   beforeEach(() => vi.clearAllMocks())
 
   it('chưa đăng nhập thì 401', async () => {

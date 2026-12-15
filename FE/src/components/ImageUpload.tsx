@@ -3,7 +3,7 @@ import { ImagePlus, Link2, Trash2, Upload } from 'lucide-react'
 import { Button } from './ui'
 import { api, errorMessage } from '@/lib/api'
 
-type Purpose = 'avatar' | 'sport' | 'content'
+type Purpose = 'avatar' | 'sport' | 'room' | 'content'
 
 /** Tải ảnh lên Cloudinary qua BE (/uploads/images), trả về secureUrl. Có thể dán URL thủ công. */
 export function ImageUpload({ value, onChange, purpose, label = 'Ảnh', round, error: externalError }: { value?: string | null; onChange: (url: string | null) => void; purpose: Purpose; label?: string; round?: boolean; error?: string }) {

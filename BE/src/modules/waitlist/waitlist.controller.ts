@@ -23,7 +23,7 @@ function queryInteger(
   return parsed
 }
 
-// POST /api/group-classes/:id/waitlist (FR-25)
+// POST /api/group-classes/:id/waitlist
 export const joinWaitlist: RequestHandler = async (req, res) => {
   const classId = queryInteger(req.params.id, 'id')!
   const { id: memberId } = getAuthUser(req)

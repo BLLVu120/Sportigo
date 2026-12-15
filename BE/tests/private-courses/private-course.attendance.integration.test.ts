@@ -13,7 +13,7 @@ import {
   resetDatabase,
 } from '../training/fixtures.js'
 
-describe.skipIf(!hasTestDatabase)('FR-36 private-course attendance integration', () => {
+describe.skipIf(!hasTestDatabase)('Private-course attendance integration', () => {
   beforeEach(resetDatabase)
   afterAll(() => prisma.$disconnect())
 

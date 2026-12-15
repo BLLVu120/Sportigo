@@ -24,13 +24,13 @@ export const changePassword: RequestHandler = async (request, response) => {
   response.json({ message: result.message, accessToken: result.accessToken })
 }
 
-// FR-05 đổi email bước 1: body { newEmail, currentPassword }; 202 vì email chỉ đổi sau khi xác nhận OTP
+// Đổi email bước 1: body { newEmail, currentPassword }; 202 vì email chỉ đổi sau khi xác nhận OTP
 export const requestEmailChange: RequestHandler = async (request, response) => {
   const input = emailChangeSchema.parse(request.body)
   response.status(202).json(await usersService.requestEmailChange(getAuthUser(request).id, input))
 }
 
-// FR-05 đổi email bước 2: body { code }; trả hồ sơ mới để FE cập nhật cache
+// Đổi email bước 2: body { code }; trả hồ sơ mới để FE cập nhật cache
 export const confirmEmailChange: RequestHandler = async (request, response) => {
   const { code } = confirmEmailChangeSchema.parse(request.body)
   response.json(await usersService.confirmEmailChange(getAuthUser(request).id, code))

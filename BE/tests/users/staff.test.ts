@@ -65,7 +65,7 @@ const newCoach = {
   hiredAt: '2026-10-01',
 }
 
-describe('FR-07 Quản lý nhân sự', () => {
+describe('Quản lý nhân sự', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     prisma.user.findFirst.mockResolvedValue(null)

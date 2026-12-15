@@ -136,7 +136,7 @@ export const usersPaths = {
       },
     },
   },
-  // note: FR-05 đổi email gồm 2 bước, email chỉ đổi thật ở bước confirm
+  // note: đổi email gồm 2 bước, email chỉ đổi thật ở bước confirm
   '/users/me/email-change': {
     post: {
       tags: ['Profile'],

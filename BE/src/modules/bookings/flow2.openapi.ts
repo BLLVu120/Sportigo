@@ -32,6 +32,8 @@ const roomProperties = {
   code: { type: 'string', example: 'POOL-01' },
   name: { type: 'string', example: 'Hồ bơi trong nhà' },
   capacity: { type: 'integer', minimum: 1 },
+  location: { type: 'string', nullable: true, example: 'Tầng 1 · Khu A' },
+  imageUrl: { type: 'string', nullable: true, description: 'URL ảnh lấy từ POST /uploads/images (purpose = room)' },
   status: { type: 'string', enum: ['AVAILABLE', 'MAINTENANCE', 'INACTIVE'] },
 }
 const sessionProperties = {

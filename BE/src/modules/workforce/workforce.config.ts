@@ -1,6 +1,6 @@
 import { HttpError } from '../../lib/http-error.js'
 
-// FR-66/67: các mốc thời gian của phần nhân sự. Đây là giá trị ví dụ theo hieusuat_luong.md, trung tâm chốt lại sau.
+// Các mốc thời gian của phần nhân sự. Đây là giá trị ví dụ theo hieusuat_luong.md, trung tâm chốt lại sau.
 export const WORKFORCE_RULES = {
   // note: Manager được ghi nhận dạy thay / vắng tới tối đa 24 giờ sau khi buổi kết thúc (nếu chưa ai điểm danh)
   coachChangeGraceHours: 24,

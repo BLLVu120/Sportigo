@@ -1,4 +1,4 @@
-// FR-66/67: tài liệu Swagger cho dạy thay, ca làm và chấm công
+// Tài liệu Swagger cho dạy thay, ca làm và chấm công
 const security = [{ bearerAuth: [] }]
 const coachTags = ['Session Coach']
 const shiftTags = ['Staff Shifts']

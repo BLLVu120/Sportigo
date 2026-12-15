@@ -15,7 +15,7 @@ import {
   updateShift,
 } from './staff-shift.controller.js'
 
-// FR-67: gắn tại /api/staff-shifts
+// Gắn tại /api/staff-shifts
 export const staffShiftRouter = Router()
 const manager = authorize('CENTER_MANAGER')
 const receptionist = authorize('RECEPTIONIST')

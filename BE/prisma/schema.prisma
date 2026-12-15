@@ -55,7 +55,7 @@ model User {
   walletTransactionsCreated       WalletTransaction[]              @relation("WalletTransactionCreator")
   gymCheckInsRecorded             GymCheckIn[]
   resolvedPrivateAttendances      PrivateCourseAttendance[]        @relation("PrivateAttendanceResolver")
-  // note: FR-66/67 quan hệ ngược cho dạy thay, ca làm và chấm công
+  // note: quan hệ ngược cho dạy thay, ca làm và chấm công
   sessionCoachChanges             ClassSession[]                   @relation("SessionCoachChangedBy")
   cancelledSessions               ClassSession[]                   @relation("SessionCancelledBy")
   staffShifts                     StaffShift[]                     @relation("StaffShiftStaff")
@@ -87,7 +87,7 @@ model EmailVerificationToken {
   @@index([userId, expiresAt])
 }
 
-// Yêu cầu đổi email (FR-05): lưu email mới + hash OTP, chỉ đổi email thật sau khi nhập đúng OTP gửi tới email mới
+// Yêu cầu đổi email: lưu email mới + hash OTP, chỉ đổi email thật sau khi nhập đúng OTP gửi tới email mới
 model EmailChangeRequest {
   id        Int       @id @default(autoincrement())
   userId    Int
@@ -154,7 +154,7 @@ model Coach {
   status                         CoachStatus                      @default(ACTIVE)
   hiredAt                        DateTime?                        @db.Date
   user                           User                             @relation(fields: [userId], references: [id], onDelete: Cascade)
-  coachSports                    CoachSport[] // Bổ sung bảng năng lực chuyên môn (FR-14, FR-31)
+  coachSports                    CoachSport[] // Bổ sung bảng năng lực chuyên môn
   availabilities                 CoachAvailability[]
   availabilitySubmissions        CoachAvailabilitySubmission[]
   availabilityChangeRequests     CoachAvailabilityChangeRequest[]
@@ -167,7 +167,7 @@ model Coach {
   createdWorkoutPlans            WorkoutPlan[]
   markedPrivateCourseAttendances PrivateCourseAttendance[]
   completedWorkoutPlanItems      WorkoutPlanItemCompletion[]
-  // note: FR-66 các buổi coach dạy thực tế / bị thay
+  // note: các buổi coach dạy thực tế / bị thay
   taughtSessions                 ClassSession[]                   @relation("SessionActualCoach")
   replacedSessions               ClassSession[]                   @relation("SessionReplacedCoach")
   absenceRequests                CoachAbsenceRequest[]
@@ -175,7 +175,7 @@ model Coach {
   privateMakeupExceptions        PrivateCourseScheduleException[] @relation("PrivateMakeupCoach")
 }
 
-// Hồ sơ nhân sự lễ tân, giữ mã nhân sự giống coachCode của Coach (FR-07)
+// Hồ sơ nhân sự lễ tân, giữ mã nhân sự giống coachCode của Coach
 model Receptionist {
   userId    Int       @id
   staffCode String    @unique @db.VarChar(30)
@@ -183,7 +183,7 @@ model Receptionist {
   user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 
-// Bảng trung gian quản lý môn thể thao mà Coach có thể dạy (FR-14, FR-31)
+// Bảng trung gian quản lý môn thể thao mà Coach có thể dạy
 model CoachSport {
   coachId Int
   sportId Int
@@ -235,29 +235,14 @@ model Sport {
   workoutPlans      WorkoutPlan[]
   assessmentMetrics AssessmentMetricDefinition[]
   coachSports       CoachSport[] // Quan hệ ngược về CoachSport
-  landingHeroSlides LandingHeroSlide[]
 }
 
-model LandingHeroSlide {
-  id        Int      @id @default(autoincrement())
-  title     String   @db.VarChar(160)
-  subtitle  String?
-  imageUrl  String
-  sportId   Int?
-  sortOrder Int      @default(0)
-  isActive  Boolean  @default(true)
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-  sport     Sport?   @relation(fields: [sportId], references: [id], onDelete: SetNull)
-
-  @@index([isActive, sortOrder])
-}
-
+// Thẻ cơ sở vật chất hiển thị ở trang chủ; quản lý tự thêm, sắp xếp và ẩn/hiện
 model LandingFacility {
   id          Int      @id @default(autoincrement())
   name        String   @db.VarChar(160)
-  description String?
-  imageUrl    String
+  description String?  @db.VarChar(300)
+  imageUrl    String?  @db.Text
   sortOrder   Int      @default(0)
   isActive    Boolean  @default(true)
   createdAt   DateTime @default(now())
@@ -315,6 +300,8 @@ model Room {
   name                      String                           @db.VarChar(100)
   capacity                  Int
   location                  String?                          @db.VarChar(160)
+  // Ảnh phòng/sân hiển thị ở mục Cơ sở vật chất trên trang chủ
+  imageUrl                  String?                          @db.Text
   status                    RoomStatus                       @default(AVAILABLE)
   createdAt                 DateTime                         @default(now())
   updatedAt                 DateTime                         @updatedAt
@@ -335,14 +322,14 @@ model ClassSession {
   updatedAt         DateTime             @updatedAt
   note              String?
   status            SessionStatus        @default(SCHEDULED)
-  // note: FR-66 coach dạy thực tế của buổi. NULL = theo coach của lớp; có giá trị = đã chốt hoặc dạy thay
+  // note: coach dạy thực tế của buổi. NULL = theo coach của lớp; có giá trị = đã chốt hoặc dạy thay
   coachId           Int?
-  // note: FR-66 coach chính bị thay (chỉ có khi dạy thay), lý do và người ghi nhận
+  // note: coach chính bị thay (chỉ có khi dạy thay), lý do và người ghi nhận
   replacedCoachId   Int?
   coachChangeReason String?              @db.VarChar(300)
   coachChangedById  Int?
   coachChangedAt    DateTime?
-  // note: FR-66 coach chính vắng (lỗi của coach → không trả tiền buổi, trừ KPI ở giai đoạn sau)
+  // note: coach chính vắng (lỗi của coach → không trả tiền buổi, trừ KPI ở giai đoạn sau)
   coachAbsent       Boolean              @default(false)
   // note: lý do / người / thời điểm hủy buổi (Manager hủy) để xem lại trên trang lớp
   cancelReason      String?              @db.VarChar(500)
@@ -365,7 +352,7 @@ model ClassSession {
   @@index([coachId, startsAt])
 }
 
-// FR-67: ca làm của lễ tân do Manager xếp, kèm giờ vào/ra thực tế (chấm công) trên chính ca đó
+// Ca làm của lễ tân do Manager xếp, kèm giờ vào/ra thực tế (chấm công) trên chính ca đó
 model StaffShift {
   id           Int                   @id @default(autoincrement())
   staffId      Int
@@ -524,7 +511,7 @@ model PrivateCoachAbsenceRequest {
   @@index([status, requestedAt])
 }
 
-// FR-67: yêu cầu sửa giờ vào/ra (quên chấm công, chấm sai) → Manager duyệt mới ghi vào ca
+// Yêu cầu sửa giờ vào/ra (quên chấm công, chấm sai) → Manager duyệt mới ghi vào ca
 model TimeClockAdjustment {
   id            Int                       @id @default(autoincrement())
   shiftId       Int
@@ -1325,13 +1312,13 @@ enum ClassStatus {
   COMPLETED
 }
 
-// note: FR-67 trạng thái ca làm (giờ vào/ra nằm ở cột clockInAt/clockOutAt)
+// note: trạng thái ca làm (giờ vào/ra nằm ở cột clockInAt/clockOutAt)
 enum StaffShiftStatus {
   SCHEDULED
   CANCELLED
 }
 
-// note: FR-67 trạng thái yêu cầu sửa chấm công
+// note: trạng thái yêu cầu sửa chấm công
 enum TimeClockAdjustmentStatus {
   PENDING
   APPROVED

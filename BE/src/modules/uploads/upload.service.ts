@@ -2,12 +2,13 @@ import { v2 as cloudinary, type UploadApiResponse } from 'cloudinary'
 import { env } from '../../config/env.js'
 import { HttpError } from '../../lib/http-error.js'
 
-export const uploadPurposes = ['avatar', 'sport', 'content'] as const
+export const uploadPurposes = ['avatar', 'sport', 'room', 'content'] as const
 type UploadPurpose = (typeof uploadPurposes)[number]
 
 const folders: Record<UploadPurpose, string> = {
   avatar: 'sportigo/avatars',
   sport: 'sportigo/sports',
+  room: 'sportigo/rooms',
   content: 'sportigo/content',
 }
 

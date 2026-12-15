@@ -50,7 +50,6 @@ function duplicateAccount(found: { email: string; phone: string | null }, email?
 }
 
 
-// FR-07
 export async function listStaff(query: ListStaffQuery) {
   const key = JSON.stringify(query)
   return staffListCache.get(key, async () => {
@@ -74,7 +73,6 @@ export async function listStaff(query: ListStaffQuery) {
   })
 }
 
-// FR-07
 export async function createStaff(actor: AuthUser, input: CreateStaffInput, ipAddress?: string) {
   if (input.role === 'RECEPTIONIST' && input.bio !== undefined) {
     throw new HttpError(400, 'Trường không áp dụng cho Receptionist', 'FIELD_NOT_ALLOWED', { fields: ['bio'] })

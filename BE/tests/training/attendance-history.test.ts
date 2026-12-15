@@ -19,7 +19,7 @@ type HistoryItem = {
   member: { id: number }
 }
 
-describe.skipIf(!hasTestDatabase)('FR-48 Lịch sử điểm danh', () => {
+describe.skipIf(!hasTestDatabase)('Lịch sử điểm danh', () => {
   let s: Awaited<ReturnType<typeof createClassScenario>>
 
   beforeAll(async () => {
@@ -59,7 +59,7 @@ describe.skipIf(!hasTestDatabase)('FR-48 Lịch sử điểm danh', () => {
   const list = (auth: string, query: Record<string, string | number> = {}) =>
     request(app).get('/api/attendance').query(query).set('Authorization', auth)
 
-  it('FR-48: Member chỉ thấy lịch sử của chính mình, sắp theo thời gian giảm dần', async () => {
+  it('Member chỉ thấy lịch sử của chính mình, sắp theo thời gian giảm dần', async () => {
     const member = s.members[0]!
     const response = await list(member.auth)
 
@@ -87,7 +87,7 @@ describe.skipIf(!hasTestDatabase)('FR-48 Lịch sử điểm danh', () => {
     expect(response.body).toEqual({ total: 2, present: 2, absent: 0, attendanceRate: 100 })
   })
 
-  it('FR-48: Member gửi memberId của người khác vẫn chỉ nhận dữ liệu của mình', async () => {
+  it('Member gửi memberId của người khác vẫn chỉ nhận dữ liệu của mình', async () => {
     const member = s.members[0]!
     const response = await list(member.auth, { memberId: s.outsider.id })
 
@@ -97,7 +97,7 @@ describe.skipIf(!hasTestDatabase)('FR-48 Lịch sử điểm danh', () => {
     expect(items.every((item) => item.member.id === member.id)).toBe(true)
   })
 
-  it('FR-48: Coach chỉ thấy các lớp mình phụ trách', async () => {
+  it('Coach chỉ thấy các lớp mình phụ trách', async () => {
     const asCoach = await list(s.coach.auth)
     const asOtherCoach = await list(s.otherCoach.auth)
 
@@ -111,14 +111,14 @@ describe.skipIf(!hasTestDatabase)('FR-48 Lịch sử điểm danh', () => {
     expect(asOtherCoach.body.items[0].class.id).toBe(s.otherClass.id)
   })
 
-  it('FR-48: Coach lọc theo lớp không phụ trách nhận danh sách rỗng', async () => {
+  it('Coach lọc theo lớp không phụ trách nhận danh sách rỗng', async () => {
     const response = await list(s.coach.auth, { classId: s.otherClass.id })
 
     expect(response.status).toBe(200)
     expect(response.body.total).toBe(0)
   })
 
-  it('FR-48: Manager lọc theo lớp, Member, buổi học và trạng thái', async () => {
+  it('Manager lọc theo lớp, Member, buổi học và trạng thái', async () => {
     const byClass = await list(s.manager.auth, { classId: s.groupClass.id })
     const byMember = await list(s.manager.auth, { memberId: s.members[0]!.id })
     const bySession = await list(s.manager.auth, {
@@ -133,7 +133,7 @@ describe.skipIf(!hasTestDatabase)('FR-48 Lịch sử điểm danh', () => {
     expect(byStatus.body.items[0].member.id).toBe(s.members[1]!.id)
   })
 
-  it('FR-48: Manager lọc theo khoảng thời gian buổi học', async () => {
+  it('Manager lọc theo khoảng thời gian buổi học', async () => {
     const response = await list(s.manager.auth, {
       from: new Date(Date.now() - 2 * DAY).toISOString(),
     })
@@ -147,7 +147,7 @@ describe.skipIf(!hasTestDatabase)('FR-48 Lịch sử điểm danh', () => {
     expect(response.body.total).toBe(3)
   })
 
-  it('FR-48 / NFR-10: phân trang và giới hạn pageSize tối đa 100', async () => {
+  it('Phân trang và giới hạn pageSize tối đa 100', async () => {
     const firstPage = await list(s.manager.auth, { page: 1, pageSize: 1 })
     const tooLarge = await list(s.manager.auth, { pageSize: 101 })
 
@@ -157,7 +157,7 @@ describe.skipIf(!hasTestDatabase)('FR-48 Lịch sử điểm danh', () => {
     expect(tooLarge.status).toBe(400)
   })
 
-  it('FR-48: from sau to trả 422', async () => {
+  it('From sau to trả 422', async () => {
     const response = await list(s.manager.auth, {
       from: '2026-10-10T00:00:00Z',
       to: '2026-10-01T00:00:00Z',
@@ -166,7 +166,7 @@ describe.skipIf(!hasTestDatabase)('FR-48 Lịch sử điểm danh', () => {
     expect(response.status).toBe(400)
   })
 
-  it('FR-48 / BR-06: Receptionist không được xem lịch sử điểm danh', async () => {
+  it('Receptionist không được xem lịch sử điểm danh', async () => {
     const receptionist = await createReceptionist()
     const response = await list(receptionist.auth)
 
@@ -226,7 +226,7 @@ describe.skipIf(!hasTestDatabase)('FR-48 Lịch sử điểm danh', () => {
     expect(detail.every((row) => row[6] === 'Có mặt')).toBe(true)
   })
 
-  it('Xuất Excel / BR-06: Member không được xuất, from sau to trả 400', async () => {
+  it('Xuất Excel: Member không được xuất, from sau to trả 400', async () => {
     const asMember = await exportFile(s.members[0]!.auth)
     const badRange = await exportFile(s.manager.auth, {
       from: '2026-10-10T00:00:00Z',

@@ -12,7 +12,7 @@ import { SportService } from '../../src/modules/sports/sport.service.js'
 
 const service = new SportService()
 
-describe('FR-12 Sport Management', () => {
+describe('Sport Management', () => {
   beforeEach(() => vi.clearAllMocks())
 
   it('creates an active sport when its name is unique', async () => {

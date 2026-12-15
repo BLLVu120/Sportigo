@@ -46,7 +46,7 @@ const member = (overrides: Record<string, unknown> = {}) => ({
 const lock = (id = 5, role = 'CENTER_MANAGER') =>
   request(app).patch(`/users/${id}/status`).set('Authorization', auth(role)).send({ status: 'LOCKED', reason: 'Vi phạm nội quy' })
 
-describe('FR-06 Khóa/mở khóa tài khoản', () => {
+describe('Khóa/mở khóa tài khoản', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     prisma.user.updateMany.mockResolvedValue({ count: 1 })

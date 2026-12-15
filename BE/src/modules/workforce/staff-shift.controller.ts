@@ -15,7 +15,7 @@ import {
 } from './staff-shift.schema.js'
 import * as shiftService from './staff-shift.service.js'
 
-// FR-67: controller ca làm / chấm công
+// Controller ca làm / chấm công
 export const listShifts: RequestHandler = async (request, response) => {
   response.json(await shiftService.listShifts(listShiftsSchema.parse(request.query)))
 }

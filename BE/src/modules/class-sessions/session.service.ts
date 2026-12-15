@@ -5,7 +5,7 @@ import coachService from '../coaches/coach.service.js'
 import { HttpError } from '../../lib/http-error.js'
 import { prisma } from '../../lib/prisma.js'
 import { audit } from '../../lib/audit.js'
-import { taughtByCoachWhere } from '../../lib/session-coach.js' // note: FR-66
+import { taughtByCoachWhere } from '../../lib/session-coach.js'
 import { NOTIFICATION_TYPES, notify } from '../notifications/notify.js'
 
 function dateOnly(value: Date) {
@@ -86,7 +86,7 @@ type PreparedSession = {
 
 export class SessionService {
   /**
-   * FR-18: Kiểm tra xung đột phòng.
+   * Kiểm tra xung đột phòng.
    * Hai buổi học bị trùng khi khoảng thời gian giao nhau.
    */
   async checkRoomConflict(
@@ -111,7 +111,7 @@ export class SessionService {
   }
 
   /**
-   * FR-19: Kiểm tra xung đột lịch huấn luyện viên.
+   * Kiểm tra xung đột lịch huấn luyện viên.
    * Kiểm tra cả lớp nhóm và khóa học 1-1.
    */
   async checkCoachConflict(
@@ -125,7 +125,7 @@ export class SessionService {
       where: {
         status: SessionStatus.SCHEDULED,
         NOT: excludeSessionId ? { id: excludeSessionId } : undefined,
-        // note: FR-66 tính cả buổi coach dạy thay, bỏ buổi coach đã được người khác dạy thay
+        // note: tính cả buổi coach dạy thay, bỏ buổi coach đã được người khác dạy thay
         ...taughtByCoachWhere(coachId),
         AND: [
           { startsAt: { lt: endsAt } },
@@ -295,7 +295,7 @@ export class SessionService {
   }
 
   /**
-   * FR-17: Tạo buổi học cho lớp nhóm.
+   * Tạo buổi học cho lớp nhóm.
    */
   private async prepareSession(data: CreateSessionInput, context?: SessionValidationContext): Promise<PreparedSession> {
     const startsAt = new Date(data.startsAt)
@@ -352,7 +352,7 @@ export class SessionService {
       )
     }
 
-    // FR-18: Kiểm tra xung đột phòng.
+    // Kiểm tra xung đột phòng.
     const isRoomBusy = await this.checkRoomConflict(
       data.roomId,
       startsAt,
@@ -369,7 +369,7 @@ export class SessionService {
       throw new HttpError(409, 'Phòng tập đã có lịch khóa học cá nhân vào khung giờ này.', 'ROOM_SCHEDULE_CONFLICT')
     }
 
-    // FR-19: Kiểm tra xung đột huấn luyện viên.
+    // Kiểm tra xung đột huấn luyện viên.
     const isCoachBusy = await this.checkCoachConflict(
       groupClass.coachId,
       startsAt,
@@ -609,7 +609,6 @@ export class SessionService {
   }
 
   /**
-   * FR-20 / BR-21:
    * Đổi thời gian hoặc phòng buổi học.
    * Lưu lịch sử và tạo thông báo trong cùng transaction.
    */

@@ -14,7 +14,7 @@ const { prisma } = vi.hoisted(() => ({ prisma: {
 vi.mock('@prisma/client', () => ({ PrismaClient: vi.fn(function PrismaClientMock() { return prisma }), EnrollmentStatus: { PENDING_PAYMENT: 'PENDING_PAYMENT', ACTIVE: 'ACTIVE', COMPLETED: 'COMPLETED' }, OrderStatus: { PENDING_PAYMENT: 'PENDING_PAYMENT' }, OrderItemType: { PRIVATE_COURSE: 'PRIVATE_COURSE' }, ScheduleStatus: { ACTIVE: 'ACTIVE' } }))
 import { PrivateCourseService } from '../../src/modules/private-courses/private.service.js'
 const service = new PrivateCourseService()
-describe('FR-33 / FR-34 Private course enrollment and schedule', () => {
+describe('Private course enrollment and schedule', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     prisma.coachAvailability.findMany.mockResolvedValue([])

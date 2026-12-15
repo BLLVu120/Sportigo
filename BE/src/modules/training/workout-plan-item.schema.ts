@@ -54,7 +54,7 @@ export const reorderItemsSchema = z
         message: 'itemId bị lặp trong cùng yêu cầu',
       })
     }
-    // BR-45: thứ tự dương và liên tục 1..n
+    // Thứ tự dương và liên tục 1..n
     const orders = items.map((item) => item.itemOrder).sort((a, b) => a - b)
     if (orders.some((order, index) => order !== index + 1)) {
       context.addIssue({

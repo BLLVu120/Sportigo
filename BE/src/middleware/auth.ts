@@ -4,7 +4,7 @@ import jwt from 'jsonwebtoken'
 import { env } from '../config/env.js'
 import { HttpError } from '../lib/http-error.js'
 
-// Bản tối thiểu để các module dùng trước khi FR-04 (RBAC) hoàn thiện.
+// Bản tối thiểu để các module dùng trước khi phân quyền (RBAC) hoàn thiện.
 // Khi thay thế, giữ nguyên tên export: authenticate, authorize, getAuthUser.
 
 export type RoleName = 'CENTER_MANAGER' | 'COACH' | 'MEMBER' | 'RECEPTIONIST'
@@ -23,7 +23,6 @@ declare global {
   }
 }
 
-// BR-06
 export const FORBIDDEN_MESSAGE = 'Bạn không có quyền thực hiện thao tác này.'
 
 function unauthenticated() {

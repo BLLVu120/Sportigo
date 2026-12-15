@@ -10,7 +10,7 @@ export class RoomService {
     return roomsCache.get()
   }
 
-  async createRoom(data: { code: string; name: string; capacity: number; location?: string; status?: RoomStatus }) {
+  async createRoom(data: { code: string; name: string; capacity: number; location?: string; imageUrl?: string | null; status?: RoomStatus }) {
     if (data.capacity <= 0) {
       throw new HttpError(400, 'Sức chứa của phòng phải lớn hơn 0.', 'INVALID_ROOM_CAPACITY')
     }
@@ -26,6 +26,7 @@ export class RoomService {
         name: data.name,
         capacity: data.capacity,
         location: data.location,
+        imageUrl: data.imageUrl || null,
         status: data.status || RoomStatus.AVAILABLE,
       },
     })
@@ -33,11 +34,20 @@ export class RoomService {
     return created
   }
 
-  async updateRoom(id: number, data: { name?: string; capacity?: number; location?: string; status?: RoomStatus }) {
+  async updateRoom(id: number, data: { code?: string; name?: string; capacity?: number; location?: string; imageUrl?: string | null; status?: RoomStatus }) {
     if (data.capacity !== undefined && data.capacity <= 0) {
       throw new HttpError(400, 'Sức chứa của phòng phải lớn hơn 0.', 'INVALID_ROOM_CAPACITY')
     }
-    const updated = await prisma.room.update({ where: { id }, data })
+    // Chỉ nhận các trường được phép sửa; imageUrl rỗng/null = gỡ ảnh
+    const { code, name, capacity, location, imageUrl, status } = data
+    if (code !== undefined) {
+      const sameCode = await prisma.room.findUnique({ where: { code } })
+      if (sameCode && sameCode.id !== id) throw new HttpError(409, 'Mã phòng (Room Code) đã tồn tại.', 'ROOM_CODE_CONFLICT')
+    }
+    const updated = await prisma.room.update({
+      where: { id },
+      data: { code, name, capacity, location, status, imageUrl: imageUrl === undefined ? undefined : imageUrl || null },
+    })
     roomsCache.invalidate()
     return updated
   }

@@ -8,7 +8,7 @@ import { createClassScenario, resetDatabase } from './fixtures.js'
 const BR42 = 'Học viên chưa đăng ký hợp lệ cho buổi học này.'
 const BR43 = 'Bản ghi điểm danh không hợp lệ hoặc buổi học đã khóa dữ liệu.'
 
-describe.skipIf(!hasTestDatabase)('FR-47 Điểm danh buổi học', () => {
+describe.skipIf(!hasTestDatabase)('Điểm danh buổi học', () => {
   let s: Awaited<ReturnType<typeof createClassScenario>>
 
   beforeAll(async () => {
@@ -23,7 +23,7 @@ describe.skipIf(!hasTestDatabase)('FR-47 Điểm danh buổi học', () => {
   const attendanceUrl = (sessionId: number) =>
     `/api/class-sessions/${sessionId}/attendance`
 
-  it('FR-47: Coach phụ trách điểm danh theo 2 trạng thái PRESENT/ABSENT', async () => {
+  it('Coach phụ trách điểm danh theo 2 trạng thái PRESENT/ABSENT', async () => {
     const statuses = ['PRESENT', 'ABSENT', 'PRESENT', 'ABSENT'] as const
     const response = await request(app)
       .put(attendanceUrl(s.sessions.ongoing.id))
@@ -44,7 +44,7 @@ describe.skipIf(!hasTestDatabase)('FR-47 Điểm danh buổi học', () => {
     expect(response.body.records[0].markedById).toBe(s.coach.id)
   })
 
-  it('FR-47 / BR-43: ghi lặp lần 2 cập nhật bản ghi cũ, không tạo bản ghi mới', async () => {
+  it('Ghi lặp lần 2 cập nhật bản ghi cũ, không tạo bản ghi mới', async () => {
     const sessionId = s.sessions.ongoing.id
     const registrationId = s.registrations[0]!.id
     const mark = (status: string) =>
@@ -65,7 +65,7 @@ describe.skipIf(!hasTestDatabase)('FR-47 Điểm danh buổi học', () => {
     expect(count).toBe(1)
   })
 
-  it('FR-47 / BR-42: từ chối học viên chưa CONFIRMED và rollback cả request', async () => {
+  it('Từ chối học viên chưa CONFIRMED và rollback cả request', async () => {
     const sessionId = s.sessions.ongoing.id
     const validRegistrationId = s.registrations[1]!.id
     const before = await prisma.sessionAttendance.findUnique({
@@ -104,7 +104,7 @@ describe.skipIf(!hasTestDatabase)('FR-47 Điểm danh buổi học', () => {
     expect(after?.status).toBe(before?.status)
   })
 
-  it('FR-47 / BR-42: từ chối registration thuộc lớp khác', async () => {
+  it('Từ chối registration thuộc lớp khác', async () => {
     const response = await request(app)
       .put(attendanceUrl(s.sessions.ongoing.id))
       .set('Authorization', s.coach.auth)
@@ -118,7 +118,7 @@ describe.skipIf(!hasTestDatabase)('FR-47 Điểm danh buổi học', () => {
     expect(response.body.message).toBe(BR42)
   })
 
-  it('FR-47: Coach không phụ trách lớp bị từ chối 403', async () => {
+  it('Coach không phụ trách lớp bị từ chối 403', async () => {
     const response = await request(app)
       .put(attendanceUrl(s.sessions.ongoing.id))
       .set('Authorization', s.otherCoach.auth)
@@ -132,7 +132,7 @@ describe.skipIf(!hasTestDatabase)('FR-47 Điểm danh buổi học', () => {
     expect(response.body.code).toBe('FORBIDDEN')
   })
 
-  it('FR-47 / BR-06: role khác Coach không được điểm danh', async () => {
+  it('Role khác Coach không được điểm danh', async () => {
     const response = await request(app)
       .put(attendanceUrl(s.sessions.ongoing.id))
       .set('Authorization', s.manager.auth)
@@ -145,7 +145,7 @@ describe.skipIf(!hasTestDatabase)('FR-47 Điểm danh buổi học', () => {
     expect(response.status).toBe(403)
   })
 
-  it('FR-47: chưa đăng nhập trả 401', async () => {
+  it('Chưa đăng nhập trả 401', async () => {
     const response = await request(app)
       .put(attendanceUrl(s.sessions.ongoing.id))
       .send({ records: [] })
@@ -158,7 +158,7 @@ describe.skipIf(!hasTestDatabase)('FR-47 Điểm danh buổi học', () => {
     ['đã quá hạn sửa điểm danh', 'expired'],
     ['đã bị hủy', 'cancelled'],
   ] as const)(
-    'FR-47 / BR-43: buổi học %s trả 409 khóa dữ liệu',
+    'Buổi học %s trả 409 khóa dữ liệu',
     async (_label, key) => {
       const response = await request(app)
         .put(attendanceUrl(s.sessions[key].id))
@@ -175,7 +175,7 @@ describe.skipIf(!hasTestDatabase)('FR-47 Điểm danh buổi học', () => {
     },
   )
 
-  it('FR-47: buổi học không tồn tại trả 404', async () => {
+  it('Buổi học không tồn tại trả 404', async () => {
     const response = await request(app)
       .put(attendanceUrl(999_999))
       .set('Authorization', s.coach.auth)
@@ -188,7 +188,7 @@ describe.skipIf(!hasTestDatabase)('FR-47 Điểm danh buổi học', () => {
     expect(response.status).toBe(404)
   })
 
-  it('FR-47: từ chối classRegistrationId lặp trong cùng request (422)', async () => {
+  it('Từ chối classRegistrationId lặp trong cùng request (422)', async () => {
     const id = s.registrations[0]!.id
     const response = await request(app)
       .put(attendanceUrl(s.sessions.ongoing.id))
@@ -204,7 +204,7 @@ describe.skipIf(!hasTestDatabase)('FR-47 Điểm danh buổi học', () => {
     expect(response.body.code).toBe('VALIDATION_ERROR')
   })
 
-  it('FR-47: GET trả học viên CONFIRMED kèm trạng thái, null nếu chưa điểm danh', async () => {
+  it('GET trả học viên CONFIRMED kèm trạng thái, null nếu chưa điểm danh', async () => {
     const response = await request(app)
       .get(attendanceUrl(s.sessions.future.id))
       .set('Authorization', s.coach.auth)
@@ -223,7 +223,7 @@ describe.skipIf(!hasTestDatabase)('FR-47 Điểm danh buổi học', () => {
     ).toBe(true)
   })
 
-  it('FR-47: GET chỉ Coach phụ trách xem; Manager và Coach khác bị 403', async () => {
+  it('GET chỉ Coach phụ trách xem; Manager và Coach khác bị 403', async () => {
     const asCoach = await request(app)
       .get(attendanceUrl(s.sessions.ongoing.id))
       .set('Authorization', s.coach.auth)

@@ -1,0 +1,11 @@
+{
+  // Chỉ để kiểm tra kiểu cho các script seed (chạy bằng tsx), không build ra dist
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "rootDir": "..",
+    "noEmit": true,
+    // Seed dùng mảng dữ liệu mẫu cố định, truy cập theo chỉ số là an toàn
+    "noUncheckedIndexedAccess": false
+  },
+  "include": ["*.ts"]
+}

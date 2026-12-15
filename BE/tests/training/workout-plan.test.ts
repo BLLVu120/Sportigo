@@ -14,7 +14,7 @@ import {
   resetDatabase,
 } from './fixtures.js'
 
-describe.skipIf(!hasTestDatabase)('FR-49 Giáo án dùng chung theo môn', () => {
+describe.skipIf(!hasTestDatabase)('Giáo án dùng chung theo môn', () => {
   let sport: Awaited<ReturnType<typeof createSport>>
   let otherSport: Awaited<ReturnType<typeof createSport>>
   let inactiveSport: Awaited<ReturnType<typeof createSport>>
@@ -50,7 +50,7 @@ describe.skipIf(!hasTestDatabase)('FR-49 Giáo án dùng chung theo môn', () =>
     durationWeeks: 4,
   })
 
-  it('FR-49: Coach tạo giáo án theo môn, trạng thái khởi tạo DRAFT', async () => {
+  it('Coach tạo giáo án theo môn, trạng thái khởi tạo DRAFT', async () => {
     const response = await request(app)
       .post('/api/workout-plans')
       .set('Authorization', coach.auth)
@@ -62,7 +62,7 @@ describe.skipIf(!hasTestDatabase)('FR-49 Giáo án dùng chung theo môn', () =>
     expect(response.body.createdBy.id).toBe(coach.id)
   })
 
-  it('FR-49: thiếu môn trả 422', async () => {
+  it('Thiếu môn trả 422', async () => {
     const withoutSport: Record<string, unknown> = validPlan()
     delete withoutSport.sportId
     const response = await request(app)
@@ -74,7 +74,7 @@ describe.skipIf(!hasTestDatabase)('FR-49 Giáo án dùng chung theo môn', () =>
     expect(response.body.details.fieldErrors.sportId).toBeDefined()
   })
 
-  it('FR-49: môn ngừng hoạt động hoặc không tồn tại trả 422', async () => {
+  it('Môn ngừng hoạt động hoặc không tồn tại trả 422', async () => {
     const inactive = await request(app)
       .post('/api/workout-plans')
       .set('Authorization', coach.auth)
@@ -89,7 +89,7 @@ describe.skipIf(!hasTestDatabase)('FR-49 Giáo án dùng chung theo môn', () =>
     expect(missing.status).toBe(400)
   })
 
-  it('FR-49 / BR-06: chỉ Coach được tạo giáo án', async () => {
+  it('Chỉ Coach được tạo giáo án', async () => {
     const response = await request(app)
       .post('/api/workout-plans')
       .set('Authorization', manager.auth)
@@ -98,7 +98,7 @@ describe.skipIf(!hasTestDatabase)('FR-49 Giáo án dùng chung theo môn', () =>
     expect(response.status).toBe(403)
   })
 
-  it('FR-49: kích hoạt giáo án đã có mục', async () => {
+  it('Kích hoạt giáo án đã có mục', async () => {
     const plan = await createWorkoutPlan({
       sportId: sport.id,
       createdById: coach.id,
@@ -113,7 +113,7 @@ describe.skipIf(!hasTestDatabase)('FR-49 Giáo án dùng chung theo môn', () =>
     expect(response.body.status).toBe('ACTIVE')
   })
 
-  it('FR-49: không kích hoạt giáo án chưa có mục', async () => {
+  it('Không kích hoạt giáo án chưa có mục', async () => {
     const plan = await createWorkoutPlan({
       sportId: sport.id,
       createdById: coach.id,
@@ -129,7 +129,7 @@ describe.skipIf(!hasTestDatabase)('FR-49 Giáo án dùng chung theo môn', () =>
     expect(response.body.code).toBe('PLAN_HAS_NO_ITEMS')
   })
 
-  it('FR-49: Coach khác được cập nhật giáo án dùng chung', async () => {
+  it('Coach khác được cập nhật giáo án dùng chung', async () => {
     const plan = await createWorkoutPlan({
       sportId: sport.id,
       createdById: coach.id,
@@ -144,7 +144,7 @@ describe.skipIf(!hasTestDatabase)('FR-49 Giáo án dùng chung theo môn', () =>
     expect(response.body.level).toBe('ADVANCED')
   })
 
-  it('FR-49 / BR-44: không đổi môn của giáo án đã được gán', async () => {
+  it('Không đổi môn của giáo án đã được gán', async () => {
     const plan = await createWorkoutPlan({
       sportId: sport.id,
       createdById: coach.id,
@@ -172,7 +172,7 @@ describe.skipIf(!hasTestDatabase)('FR-49 Giáo án dùng chung theo môn', () =>
     expect(response.body.code).toBe('PLAN_SPORT_LOCKED')
   })
 
-  it('FR-49: đổi môn được khi giáo án chưa từng được gán', async () => {
+  it('Đổi môn được khi giáo án chưa từng được gán', async () => {
     const plan = await createWorkoutPlan({
       sportId: sport.id,
       createdById: coach.id,
@@ -186,7 +186,7 @@ describe.skipIf(!hasTestDatabase)('FR-49 Giáo án dùng chung theo môn', () =>
     expect(response.body.sport.id).toBe(otherSport.id)
   })
 
-  it('FR-49: không giảm thời lượng nhỏ hơn tuần của mục hiện có', async () => {
+  it('Không giảm thời lượng nhỏ hơn tuần của mục hiện có', async () => {
     const plan = await createWorkoutPlan({
       sportId: sport.id,
       createdById: coach.id,
@@ -211,7 +211,7 @@ describe.skipIf(!hasTestDatabase)('FR-49 Giáo án dùng chung theo môn', () =>
     expect(response.body.code).toBe('DURATION_TOO_SHORT')
   })
 
-  it('FR-49: xóa là chuyển INACTIVE, không xóa cứng', async () => {
+  it('Xóa là chuyển INACTIVE, không xóa cứng', async () => {
     const plan = await createWorkoutPlan({
       sportId: sport.id,
       createdById: coach.id,
@@ -228,7 +228,7 @@ describe.skipIf(!hasTestDatabase)('FR-49 Giáo án dùng chung theo môn', () =>
     expect(stored?.status).toBe('INACTIVE')
   })
 
-  it('FR-49: chi tiết kèm các mục sắp theo tuần → buổi → thứ tự', async () => {
+  it('Chi tiết kèm các mục sắp theo tuần → buổi → thứ tự', async () => {
     const plan = await createWorkoutPlan({
       sportId: sport.id,
       createdById: coach.id,
@@ -263,7 +263,7 @@ describe.skipIf(!hasTestDatabase)('FR-49 Giáo án dùng chung theo môn', () =>
     ).toEqual(['W1S1O1', 'W1S1O2', 'W1S2O1', 'W2S1O1'])
   })
 
-  it('FR-49: lọc theo môn, cấp độ, trạng thái và tìm theo tên', async () => {
+  it('Lọc theo môn, cấp độ, trạng thái và tìm theo tên', async () => {
     await createWorkoutPlan({ sportId: otherSport.id, createdById: coach.id })
     await request(app)
       .post('/api/workout-plans')
@@ -289,7 +289,7 @@ describe.skipIf(!hasTestDatabase)('FR-49 Giáo án dùng chung theo môn', () =>
     expect(bySearch.body.items[0].name).toBe('Giáo án Bơi Sải Đặc Biệt')
   })
 
-  it('FR-49 / BR-06: Member không xem được danh sách giáo án', async () => {
+  it('Member không xem được danh sách giáo án', async () => {
     const response = await request(app)
       .get('/api/workout-plans')
       .set('Authorization', member.auth)
@@ -297,7 +297,7 @@ describe.skipIf(!hasTestDatabase)('FR-49 Giáo án dùng chung theo môn', () =>
     expect(response.status).toBe(403)
   })
 
-  it('FR-49: giáo án không tồn tại trả 404', async () => {
+  it('Giáo án không tồn tại trả 404', async () => {
     const response = await request(app)
       .get('/api/workout-plans/999999')
       .set('Authorization', coach.auth)

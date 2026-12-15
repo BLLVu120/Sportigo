@@ -30,7 +30,7 @@ type TrainingResponse = {
   }[]
 }
 
-describe.skipIf(!hasTestDatabase)('FR-53 Giáo án & tiến độ của tôi', () => {
+describe.skipIf(!hasTestDatabase)('Giáo án & tiến độ của tôi', () => {
   let coach: Awaited<ReturnType<typeof createCoach>>
   let memberA: Awaited<ReturnType<typeof createMember>>
   let memberB: Awaited<ReturnType<typeof createMember>>
@@ -126,7 +126,7 @@ describe.skipIf(!hasTestDatabase)('FR-53 Giáo án & tiến độ của tôi', (
       .query(query)
       .set('Authorization', auth)
 
-  it('FR-53: Member xem giáo án được gán và đánh giá của mình, mới nhất trước', async () => {
+  it('Member xem giáo án được gán và đánh giá của mình, mới nhất trước', async () => {
     const response = await getTraining(memberA.auth)
     const body: TrainingResponse = response.body
 
@@ -144,7 +144,7 @@ describe.skipIf(!hasTestDatabase)('FR-53 Giáo án & tiến độ của tôi', (
     expect(body.assessments[0]!.context.type).toBe('PRIVATE_COURSE')
   })
 
-  it('FR-53: giáo án đã hủy gán không hiển thị', async () => {
+  it('Giáo án đã hủy gán không hiển thị', async () => {
     const body: TrainingResponse = (await getTraining(memberA.auth)).body
 
     expect(body.planAssignments.map((a) => a.id)).not.toContain(
@@ -152,7 +152,7 @@ describe.skipIf(!hasTestDatabase)('FR-53 Giáo án & tiến độ của tôi', (
     )
   })
 
-  it('FR-53: Member không thấy dữ liệu của Member khác', async () => {
+  it('Member không thấy dữ liệu của Member khác', async () => {
     const bodyA: TrainingResponse = (await getTraining(memberA.auth)).body
     const bodyB: TrainingResponse = (await getTraining(memberB.auth)).body
 
@@ -166,7 +166,7 @@ describe.skipIf(!hasTestDatabase)('FR-53 Giáo án & tiến độ của tôi', (
     expect(bodyB.planAssignments.map((a) => a.id)).toEqual([ids.assignmentOfB])
   })
 
-  it('FR-53: gửi memberId của người khác vẫn chỉ nhận dữ liệu của mình', async () => {
+  it('Gửi memberId của người khác vẫn chỉ nhận dữ liệu của mình', async () => {
     const response = await getTraining(memberA.auth, { memberId: memberB.id })
     const body: TrainingResponse = response.body
 
@@ -174,13 +174,13 @@ describe.skipIf(!hasTestDatabase)('FR-53 Giáo án & tiến độ của tôi', (
     expect(body.assessments.every((a) => a.member.id === memberA.id)).toBe(true)
   })
 
-  it('FR-53 / BR-06: role khác Member bị 403', async () => {
+  it('Role khác Member bị 403', async () => {
     const response = await getTraining(coach.auth)
 
     expect(response.status).toBe(403)
   })
 
-  it('FR-53: chỉ đọc, không có endpoint sửa cho Member', async () => {
+  it('Chỉ đọc, không có endpoint sửa cho Member', async () => {
     const response = await request(app)
       .patch('/api/members/me/training')
       .set('Authorization', memberA.auth)

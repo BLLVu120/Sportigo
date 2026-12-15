@@ -3,7 +3,7 @@ import { prisma } from '../../lib/prisma.js'
 
 const coachName = { select: { user: { select: { id: true, displayName: true } } } } as const
 
-// note: điều kiện "Member được phân công cho Coach" dùng chung cho FR-10 và FR-11
+// note: điều kiện "Member được phân công cho Coach" dùng chung cho hồ sơ hội viên và danh sách học viên của Coach
 export const assignedRegistration = (coachId: number): Prisma.ClassRegistrationWhereInput => ({
   status: 'CONFIRMED',
   groupClass: { coachId },

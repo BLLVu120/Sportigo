@@ -342,7 +342,7 @@ function MemberPayments() {
             { key: 'a', header: 'Số tiền', render: (r) => <b>{money(r.amount)}</b> },
             { key: 's', header: 'Trạng thái', render: (r) => <StatusChip status={r.status} /> },
             { key: 't', header: 'Thời gian', render: (r) => <span className="small muted">{dateTime(r.paidAt ?? r.createdAt)}</span> },
-            { key: 'x', header: '', className: 'actions', render: (r) => (
+            { key: 'x', header: 'Thao tác', className: 'actions', render: (r) => (
               <div className="row">
                 {r.order.invoice && <Button size="sm" variant="secondary" onClick={() => invoice(r.order.invoice!.id)} aria-label="Tải hóa đơn"><Download />Hóa đơn</Button>}
                 {r.status === 'SUCCESS' && r.order.items.filter((i) => i.itemType !== 'WALLET_TOP_UP').slice(0, 1).map((i) => (

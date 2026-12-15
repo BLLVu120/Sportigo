@@ -24,7 +24,7 @@ async function loadAuthState(userId: number): Promise<AuthState> {
   return value
 }
 
-/** BR-05: token còn hạn nhưng tài khoản đã khóa, xóa hoặc đổi role thì không được dùng tiếp. */
+/** Token còn hạn nhưng tài khoản đã khóa, xóa hoặc đổi role thì không được dùng tiếp. */
 export async function assertActiveSession(userId: number, tokenRole: string) {
   const state = await loadAuthState(userId)
   if (!state.active) throw new HttpError(401, 'Tài khoản đã bị khóa hoặc ngừng hoạt động', 'ACCOUNT_INACTIVE')

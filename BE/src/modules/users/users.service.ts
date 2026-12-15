@@ -140,7 +140,7 @@ export async function updateMe(userId: number, input: UpdateProfileInput) {
   }
 }
 
-// FR-62. Độ mạnh mật khẩu và confirmPassword đã được changePasswordSchema kiểm tra ở controller.
+// Độ mạnh mật khẩu và confirmPassword đã được changePasswordSchema kiểm tra ở controller.
 export async function changePassword(userId: number, input: ChangePasswordInput) {
   const user = await requireActiveUser(userId)
 
@@ -162,7 +162,7 @@ export async function changePassword(userId: number, input: ChangePasswordInput)
   return { message, ...(await createSession(user)) }
 }
 
-// FR-05 đổi email, bước 1: kiểm tra mật khẩu, gửi OTP tới email mới. Email thật CHƯA đổi ở bước này.
+// Đổi email, bước 1: kiểm tra mật khẩu, gửi OTP tới email mới. Email thật CHƯA đổi ở bước này.
 export async function requestEmailChange(userId: number, input: EmailChangeInput) {
   const user = await requireActiveUser(userId)
   // note: bắt nhập lại mật khẩu để người cầm máy đang đăng nhập sẵn không đổi được email đăng nhập của chủ tài khoản
@@ -191,7 +191,7 @@ export async function requestEmailChange(userId: number, input: EmailChangeInput
   return { message: 'Đã gửi mã OTP tới email mới.', newEmail: input.newEmail, expiresAt: created.expiresAt }
 }
 
-// FR-05 đổi email, bước 2: nhập đúng OTP thì mới thay email đăng nhập
+// Đổi email, bước 2: nhập đúng OTP thì mới thay email đăng nhập
 export async function confirmEmailChange(userId: number, code: string) {
   const user = await requireActiveUser(userId)
   const pending = await findPendingEmailChange(userId)

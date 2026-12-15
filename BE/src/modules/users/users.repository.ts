@@ -51,7 +51,7 @@ export function changePassword(userId: number, passwordHash: string) {
   })
 }
 
-// FR-05 đổi email: kiểm tra email đã thuộc tài khoản nào chưa (kể cả tài khoản bị khóa)
+// Đổi email: kiểm tra email đã thuộc tài khoản nào chưa (kể cả tài khoản bị khóa)
 export function findUserIdByEmail(email: string) {
   return prisma.user.findUnique({ where: { email }, select: { id: true } })
 }

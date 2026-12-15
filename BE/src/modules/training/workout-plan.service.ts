@@ -77,7 +77,7 @@ export async function updatePlan(planId: number, input: UpdatePlanInput, user: A
   if (input.sportId !== undefined && !(await planRepository.coachHasSport(user.id, input.sportId))) throw forbidden()
 
   if (input.sportId !== undefined && input.sportId !== plan.sportId) {
-    // BR-44: giáo án đã từng được gán thì không được đổi môn
+    // Giáo án đã từng được gán thì không được đổi môn
     if (plan._count.assignments > 0) {
       throw new HttpError(
         409,
@@ -107,7 +107,7 @@ export async function changePlanStatus(
   { status }: ChangePlanStatusInput,
 ) {
   const plan = await getPlanStateOrThrow(planId)
-  // FR-49: chỉ kích hoạt giáo án đã có ít nhất một mục
+  // Chỉ kích hoạt giáo án đã có ít nhất một mục
   if (status === 'ACTIVE' && plan._count.items === 0) {
     throw new HttpError(
       422,

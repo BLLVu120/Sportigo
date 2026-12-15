@@ -52,7 +52,7 @@ async function main() {
   })
 }
 
-// FR-52: đánh giá gắn với buổi đã kết thúc có điểm danh hợp lệ và chỉ số do Manager cấu hình.
+// Đánh giá gắn với buổi đã kết thúc có điểm danh hợp lệ và chỉ số do Manager cấu hình.
 // Các buổi 3–14 ngày trước nằm ngoài khối "Buổi dạy cần điểm danh" (hôm qua – hôm nay) nên không ảnh hưởng test khác.
 async function seedAssessableSession() {
   const DAY = 24 * 60 * 60 * 1000

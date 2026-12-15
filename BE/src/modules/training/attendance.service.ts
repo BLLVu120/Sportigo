@@ -1,7 +1,7 @@
 import type { ClassStatus, SessionStatus } from '@prisma/client'
 import { env } from '../../config/env.js'
 import { HttpError } from '../../lib/http-error.js'
-import { effectiveCoachId } from '../../lib/session-coach.js' // note: FR-66
+import { effectiveCoachId } from '../../lib/session-coach.js'
 import type { AuthUser } from '../../middleware/auth.js'
 import type {
   ExportAttendanceQuery,
@@ -38,7 +38,7 @@ type SessionTiming = {
   groupClass: { status: ClassStatus }
 }
 
-// BR-43: chỉ ghi điểm danh khi buổi đã bắt đầu và chưa quá hạn sửa
+// Chỉ ghi điểm danh khi buổi đã bắt đầu và chưa quá hạn sửa
 export function isAttendanceLocked(session: SessionTiming, now = new Date()) {
   if (session.status === 'CANCELLED') return true
   if (session.groupClass.status === 'CANCELLED') return true
@@ -60,7 +60,7 @@ export async function markAttendance(
   input: MarkAttendanceInput,
 ) {
   const session = await getSessionOrThrow(sessionId)
-  // note: FR-66 người dạy thực tế (kể cả dạy thay) mới được điểm danh
+  // note: người dạy thực tế (kể cả dạy thay) mới được điểm danh
   if (effectiveCoachId(session) !== user.id) throw forbidden()
   if (isAttendanceLocked(session)) {
     throw new HttpError(409, BR_MESSAGES.BR43, 'ATTENDANCE_LOCKED')
@@ -71,7 +71,7 @@ export async function markAttendance(
     const ids = input.records.map((record) => record.classRegistrationId)
     const registrations = await findRegistrationsByIds(ids, tx)
 
-    // BR-42: registration phải CONFIRMED và thuộc đúng lớp của buổi học
+    // Registration phải CONFIRMED và thuộc đúng lớp của buổi học
     const eligibleIds = new Set(
       registrations
         .filter(
@@ -86,7 +86,7 @@ export async function markAttendance(
       })
     }
 
-    // BR-43: upsert theo cặp registration–session, lỗi ở đâu thì rollback toàn bộ
+    // Upsert theo cặp registration–session, lỗi ở đâu thì rollback toàn bộ
     const saved = []
     for (const record of input.records) {
       saved.push(
@@ -108,7 +108,7 @@ export async function markAttendance(
 
 export async function getSessionAttendance(user: AuthUser, sessionId: number) {
   const session = await getSessionOrThrow(sessionId)
-  if (user.role === 'COACH' && effectiveCoachId(session) !== user.id) { // note: FR-66
+  if (user.role === 'COACH' && effectiveCoachId(session) !== user.id) {
     throw forbidden()
   }
 
@@ -149,7 +149,7 @@ function toHistoryItem({
   }
 }
 
-// FR-48: Member chỉ xem của mình (bỏ qua memberId gửi lên),
+// Member chỉ xem của mình (bỏ qua memberId gửi lên),
 // Coach chỉ xem các lớp mình phụ trách, Lễ tân và Manager lọc tự do.
 function scopeHistoryFilter(user: AuthUser, filters: ExportAttendanceQuery) {
   return {
@@ -171,7 +171,7 @@ export async function listAttendanceHistory(
   return toPage(rows.map(toHistoryItem), total, { page, pageSize })
 }
 
-// Tổng hợp chuyên cần theo cùng phạm vi FR-48. Chuyên cần = Có mặt / số buổi đã điểm danh
+// Tổng hợp chuyên cần theo cùng phạm vi lịch sử điểm danh. Chuyên cần = Có mặt / số buổi đã điểm danh
 // (LATE cũ tính Có mặt, EXCUSED cũ tính Vắng),
 // giống sheet "Tổng hợp theo học viên" của file xuất Excel.
 export async function getAttendanceSummary(
@@ -194,7 +194,7 @@ export async function getAttendanceSummary(
   }
 }
 
-// Danh sách lớp để lọc lịch sử điểm danh, cùng phạm vi FR-48
+// Danh sách lớp để lọc lịch sử điểm danh, cùng phạm vi lịch sử điểm danh
 export async function listAttendanceClasses(user: AuthUser) {
   const scope = scopeHistoryFilter(user, {})
   return findAttendanceClasses({ memberId: scope.memberId, coachId: scope.coachId })
@@ -205,7 +205,7 @@ const MAX_EXPORT_ROWS = 5000
 
 export type AttendanceExportItem = ReturnType<typeof toHistoryItem>
 
-// Xuất báo cáo điểm danh, cùng phạm vi dữ liệu với FR-48 (Coach: lớp mình phụ trách; Manager: toàn trung tâm)
+// Xuất báo cáo điểm danh, cùng phạm vi dữ liệu với lịch sử điểm danh (Coach: lớp mình phụ trách; Manager: toàn trung tâm)
 export async function exportAttendanceHistory(
   user: AuthUser,
   query: ExportAttendanceQuery,

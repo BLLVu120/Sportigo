@@ -91,7 +91,7 @@ const profileRow = {
   },
 }
 
-describe('FR-10 Hồ sơ tổng hợp Member', () => {
+describe('Hồ sơ tổng hợp Member', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     prisma.user.findFirst.mockResolvedValue(profileRow)

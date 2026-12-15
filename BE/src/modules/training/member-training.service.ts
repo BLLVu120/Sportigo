@@ -52,7 +52,7 @@ type MemberTrainingResult = {
 const memberTrainingCache = new KeyedReadCache<MemberTrainingResult>(15_000)
 registerMemberTrainingCacheInvalidator(() => memberTrainingCache.invalidate())
 
-// FR-53: chỉ dữ liệu của chính Member đang đăng nhập (id lấy từ token)
+// Chỉ dữ liệu của chính Member đang đăng nhập (id lấy từ token)
 export async function getMyTraining(user: AuthUser) {
   return memberTrainingCache.get(String(user.id), async () => {
     const [assignments, assessments] = await Promise.all([

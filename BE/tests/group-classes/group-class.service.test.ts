@@ -10,9 +10,9 @@ const { prisma } = vi.hoisted(() => ({ prisma: {
 vi.mock('@prisma/client', () => ({ PrismaClient: vi.fn(function PrismaClientMock() { return prisma }), ClassStatus: { DRAFT: 'DRAFT', OPEN: 'OPEN', CLOSED: 'CLOSED', IN_PROGRESS: 'IN_PROGRESS', COMPLETED: 'COMPLETED', CANCELLED: 'CANCELLED' }, CoachStatus: { ACTIVE: 'ACTIVE', INACTIVE: 'INACTIVE' }, SessionStatus: { SCHEDULED: 'SCHEDULED' } }))
 import { GroupClassService } from '../../src/modules/group-classes/group-class.service.js'
 const service = new GroupClassService()
-// BR-09 được kiểm tra trong test 'từ chối mốc thời gian sai thứ tự' bên dưới
+// Được kiểm tra trong test 'từ chối mốc thời gian sai thứ tự' bên dưới
 const validClass = () => ({ sportId: 1, coachId: 10, name: 'Beginner swim', capacity: 10, tuitionFee: 100, registrationOpenAt: '2026-10-01T00:00:00Z', registrationCloseAt: '2026-10-20T00:00:00Z', startDate: '2026-10-21T00:00:00Z', endDate: '2026-12-21T00:00:00Z' })
-describe('FR-15 / FR-16 Group class', () => {
+describe('Group class', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     prisma.$transaction.mockImplementation(async (callback: (tx: typeof prisma) => unknown) => callback(prisma))
@@ -20,7 +20,7 @@ describe('FR-15 / FR-16 Group class', () => {
   it('rejects a non-positive class capacity', async () => {
     await expect(service.createGroupClass({ ...validClass(), capacity: 0 })).rejects.toThrow('Sức chứa')
   })
-  it('từ chối mốc thời gian sai thứ tự khi tạo lớp (BR-09)', async () => {
+  it('từ chối mốc thời gian sai thứ tự khi tạo lớp', async () => {
     const invalid = [
       { registrationOpenAt: '2026-10-20T00:00:00Z', registrationCloseAt: '2026-10-01T00:00:00Z' },
       { registrationCloseAt: '2026-10-25T00:00:00Z' },

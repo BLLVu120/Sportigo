@@ -7,6 +7,8 @@ describe('OpenAPI document', () => {
     const expected = [
       '/sports',
       '/rooms',
+      '/landing-facilities',
+      '/landing-facilities/{id}',
       '/coaches/{id}/availability',
       '/coaches/{id}/availability/{availabilityId}',
       '/coaches/{id}/sports',

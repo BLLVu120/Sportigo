@@ -6,7 +6,7 @@ import { prisma } from '../../lib/prisma.js'
 
 class AttendanceService {
   /**
-   * FR-29: Điểm danh hội viên cho một buổi học cụ thể
+   * Điểm danh hội viên cho một buổi học cụ thể
    */
   async checkInMember(data: { sessionId: number; memberId: number; markedById: number; status: AttendanceStatus; notes?: string }) {
     // 1. Kiểm tra buổi học có tồn tại không
@@ -20,11 +20,11 @@ class AttendanceService {
       where: { id: session.classId },
       select: { coachId: true, status: true },
     })
-    // note: FR-66 người dạy thực tế (kể cả dạy thay) mới được điểm danh
+    // note: người dạy thực tế (kể cả dạy thay) mới được điểm danh
     if (!groupClass || (session.coachId ?? groupClass.coachId) !== data.markedById) {
       throw new HttpError(403, 'Bạn không được phân công phụ trách buổi học này.', 'FORBIDDEN')
     }
-    // BR-43: cùng khóa thời gian với API điểm danh chính (từ lúc bắt đầu đến hết hạn sửa)
+    // Cùng khóa thời gian với API điểm danh chính (từ lúc bắt đầu đến hết hạn sửa)
     if (isAttendanceLocked({ ...session, groupClass: { status: groupClass.status } })) {
       throw new HttpError(409, BR_MESSAGES.BR43, 'ATTENDANCE_LOCKED')
     }
@@ -86,7 +86,7 @@ class AttendanceService {
       where: { id: session.classId },
       select: { coachId: true },
     })
-    if (role === 'COACH' && (session.coachId ?? groupClass?.coachId) !== requesterId) { // note: FR-66
+    if (role === 'COACH' && (session.coachId ?? groupClass?.coachId) !== requesterId) {
       throw new HttpError(403, 'Bạn không được phân công phụ trách buổi học này.', 'FORBIDDEN')
     }
     return await prisma.sessionAttendance.findMany({
