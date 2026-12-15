@@ -1,0 +1,177 @@
+import { fireEvent, waitFor } from '@testing-library/react'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { area, asked, at, button, click, closed, dialog, downloads, fail, field, file, fill, on, openApp, options, row, see, sent, text, times } from '../support/app'
+
+afterEach(() => { vi.useRealTimers() })
+
+const open = (path: string, routes: Record<string, unknown> = {}) => openApp(path, 'CENTER_MANAGER', routes)
+const inRow = async (part: string, name: string) => click(name, await row(part))
+const rows = (n: number) => waitFor(() => expect(area().querySelectorAll('tbody tr')).toHaveLength(n))
+
+describe('Giao dịch thanh toán', () => {
+  const pay = (id: number, over: object = {}, order: object = {}) => ({ id, reference: `GD${id}`, amount: '500000', channel: 'ONLINE', status: 'SUCCESS', paidAt: at('2026-07-14', '09:00'), createdAt: at('2026-07-14', '08:00'), order: { id, orderNumber: `DH${id}`, memberId: 1, member: { memberCode: 'MB01', user: { displayName: 'Nguyễn An' } }, invoice: { id: 70 + id }, items: [{ id: 1, itemName: 'Bơi K1', itemType: 'GROUP_CLASS' }, { id: 2, itemName: 'Yoga', itemType: 'GROUP_CLASS' }], ...order }, ...over })
+
+  it('tìm, lọc, sang trang và tải hóa đơn', async () => {
+    open('/manager/payments', { '/payments': { items: [pay(1), pay(2, { channel: 'WALLET', paidAt: null }), pay(3, { channel: 'COUNTER', status: 'PENDING' }, { member: null, invoice: null, items: [] })], total: 45 }, '/invoices/71/pdf': file() })
+    await see('Bơi K1, Yoga', '500.000 ₫', '09:00', '08:00', 'Tại quầy')
+    await inRow('DH1', 'Hóa đơn')
+    await waitFor(() => expect(downloads).toEqual(['hoa-don-DH1.pdf']))
+    expect(text(await row('DH3'))).not.toContain('Hóa đơn')
+    await click('Trang 2')
+    await asked('/payments', { page: '2', limit: '20' })
+    await fill('Mã đơn, mã GD, hội viên…', 'DH1 ')
+    await asked('/payments', { q: 'DH1', page: '1' })
+    await click('Lọc')
+    await fill('Trạng thái', 'SUCCESS')
+    await fill('Kênh', 'WALLET')
+    await fill('Từ ngày', '2026-07-01')
+    await fill('Đến ngày', '2026-07-31')
+    await asked('/payments', { status: 'SUCCESS', channel: 'WALLET', from: '2026-07-01', to: '2026-07-31T23:59:59', page: '1' })
+    on({ '/payments': { items: [], total: 0 } })
+    await fill('Trạng thái', 'FAILED')
+    await see('Không có giao dịch')
+    await click('Đặt lại')
+    expect((await field('Từ ngày')).value).toBe('')
+  })
+})
+
+describe('Yêu cầu hoàn tiền', () => {
+  const refund = (id: number, status: string, over: object = {}) => ({ id, status, requestedAmount: '300000', approvedAmount: null, reason: `Lý do ${id}`, requestedAt: at('2026-07-14', '09:00'), member: { memberCode: `MB0${id}`, user: { displayName: `HV ${id}`, email: '' } }, orderItem: { itemName: 'Bơi K1', itemType: 'GROUP_CLASS', order: { orderNumber: `DH${id}` } }, payment: { channel: 'ONLINE', reference: 'GD', amount: '500000' }, ...over })
+  const list = [refund(1, 'REQUESTED'), refund(2, 'UNDER_REVIEW'), refund(3, 'APPROVED', { approvedAmount: '250000', reviewNote: 'Đúng chính sách' }), refund(4, 'APPROVED', { payment: null, approvedAmount: '300000' }), refund(5, 'REJECTED', { orderItem: { itemName: 'Khác', itemType: 'LA', order: { orderNumber: 'DH5' } } }), refund(6, 'COMPLETED')]
+  const openRow = async (part: string) => { fireEvent.click(await row(part)); await see('Số tiền yêu cầu hoàn') }
+
+  it('đi qua các bước tiếp nhận, duyệt, từ chối, hoàn tất', async () => {
+    open('/manager/refunds', { '/refund-requests': list })
+    await rows(4)
+    await openRow('HV 1')
+    expect((await button('Tiếp nhận xem xét')).disabled).toBe(true) // bắt buộc ghi chú
+    await fill('Ghi chú xử lý', 'Đang kiểm tra')
+    await click('Tiếp nhận xem xét')
+    expect(await sent('PATCH /refund-requests/1/review')).toEqual({ decision: 'REVIEW', note: 'Đang kiểm tra' })
+    await closed()
+
+    await openRow('HV 2')
+    await fill('Ghi chú xử lý', 'Hợp lệ')
+    await fill('Số tiền duyệt hoàn (VND)', 300001)
+    expect((await button('Duyệt 300.001 ₫')).disabled).toBe(true) // không vượt số yêu cầu
+    await fill('Số tiền duyệt hoàn (VND)', 200000)
+    await click('Duyệt 200.000 ₫')
+    expect(await sent('PATCH /refund-requests/2/review')).toEqual({ decision: 'APPROVE', note: 'Hợp lệ', approvedAmount: 200000 })
+    await closed()
+    await openRow('HV 2')
+    await fill('Ghi chú xử lý', 'Quá hạn')
+    await click('Từ chối')
+    await waitFor(async () => expect(await sent('PATCH /refund-requests/2/review')).toEqual({ decision: 'REJECT', note: 'Quá hạn' }))
+    await closed()
+
+    await openRow('HV 4')
+    await see('Giao dịch gốcVí Sportigo', 'về ví Sportigo')
+    await click('Đóng')
+    await closed()
+    await openRow('HV 3')
+    await see('Đã duyệt 250.000 ₫', 'tài khoản VNPay của hội viên', 'Đúng chính sách', 'VNPay · 500.000 ₫')
+    await click('Xác nhận đã hoàn tiền')
+    await sent('POST /refund-requests/3/complete')
+    await closed()
+  })
+
+  it('lọc theo trạng thái và tìm kiếm', async () => {
+    open('/manager/refunds', { '/refund-requests': list })
+    await waitFor(async () => expect(await options('Lọc trạng thái')).toEqual(['Cần xử lý (4)', 'Đã hoàn (1)', 'Từ chối (1)', 'Tất cả']))
+    await fill('Lọc trạng thái', 'REJECTED')
+    await rows(1)
+    await openRow('HV 5')
+    expect(dialog()!.querySelector('.stepper .is-error')?.textContent).toBe('3Từ chối')
+    await click('Đóng')
+    await closed()
+    await fill('Lọc trạng thái', 'ALL')
+    await rows(6)
+    await fill('Tìm theo hội viên, dịch vụ hoặc mã đơn…', 'dh6')
+    await rows(1)
+    await fill('Tìm theo hội viên, dịch vụ hoặc mã đơn…', 'zzz')
+    await see('Không có yêu cầu phù hợp')
+  })
+})
+
+describe('Khuyến mãi', () => {
+  const promo = (id: number, over: object = {}) => ({ id, code: `MA${id}`, name: `Chương trình ${id}`, discountType: 'PERCENTAGE', discountValue: '15', maxDiscount: '100000', minOrderAmount: '200000', applicableType: 'ALL', startAt: at('2026-07-01', '00:00'), endAt: at('2026-07-31', '23:00'), totalUsageLimit: 50, perMemberLimit: 2, isPublic: true, status: 'ACTIVE', ...over })
+  const list = [promo(1), promo(2, { discountType: 'FIXED_AMOUNT', discountValue: '50000', maxDiscount: null, minOrderAmount: '0', applicableType: 'GROUP_CLASS', isPublic: false, status: 'DRAFT', totalUsageLimit: null, perMemberLimit: null })]
+
+  it('liệt kê, lọc, tìm', async () => {
+    open('/manager/promotions', { '/promotions': list })
+    await see('−15%', 'Tối đa 100.000 ₫', 'Đơn từ 200.000 ₫', '−50.000 ₫', 'Không yêu cầu', 'Mã riêng', 'Lớp nhóm')
+    await fill('Lọc trạng thái', 'DRAFT')
+    await rows(1)
+    await fill('Tìm theo mã hoặc tên chương trình…', 'ma1')
+    await see('Không có mã phù hợp')
+  })
+
+  it('tạo mã: kiểm tra dữ liệu rồi gửi', async () => {
+    open('/manager/promotions', { '/promotions': [], 'POST /promotions': fail(409, 'Mã đã tồn tại') })
+    await see('Chưa có mã khuyến mãi')
+    await click('Tạo mã')
+    await fill('Mã', 'a!')
+    await fill('Mức giảm (%)', 120)
+    await click('Lưu')
+    await see('3–50 ký tự', 'Nhập tên chương trình', 'Tối đa 100%', 'Chọn thời gian kết thúc')
+    await fill('Mức giảm (%)', 0)
+    await fill('Kết thúc', '2026-07-01T00:00')
+    await click('Lưu')
+    await see('Phải lớn hơn 0', 'Phải sau thời gian bắt đầu')
+    expect(times('POST /promotions')).toBe(0)
+    await fill('Mã', 'he26')
+    await fill('Tên chương trình', 'Hè')
+    await fill('Kiểu giảm', 'FIXED_AMOUNT')
+    await fill('Mức giảm (VND)', 30000)
+    await fill('Kết thúc', '2026-08-01T00:00')
+    await fill('Áp dụng cho', 'MEMBERSHIP')
+    await fill('Lượt/hội viên', '')
+    await click('Hiển thị công khai cho hội viên khi thanh toán')
+    await click('Lưu')
+    await see('Mã đã tồn tại')
+    expect(await sent('POST /promotions')).toEqual({ code: 'HE26', name: 'Hè', discountType: 'FIXED_AMOUNT', discountValue: 30000, maxDiscount: null, minOrderAmount: 0, applicableType: 'MEMBERSHIP', startAt: at('2026-07-15', '00:00'), endAt: at('2026-08-01', '00:00'), totalUsageLimit: null, perMemberLimit: null, isPublic: false, status: 'DRAFT' })
+    await click('Hủy')
+    await closed()
+  })
+
+  it('sửa mã giữ nguyên các giới hạn', async () => {
+    open('/manager/promotions', { '/promotions': list })
+    await inRow('MA1', 'Sửa')
+    await see('Sửa mã MA1')
+    await fill('Trạng thái', 'INACTIVE')
+    await click('Lưu')
+    expect(await sent('PATCH /promotions/1')).toMatchObject({ code: 'MA1', discountValue: 15, maxDiscount: 100000, minOrderAmount: 200000, startAt: at('2026-07-01', '00:00'), totalUsageLimit: 50, perMemberLimit: 2, status: 'INACTIVE' })
+    await closed()
+  })
+})
+
+describe('Nhật ký hệ thống', () => {
+  it('lọc, xuất Excel và xem dữ liệu trước/sau', async () => {
+    const log = (id: number, over: object = {}) => ({ id, action: `ACT_${id}`, entityType: 'Room', entityId: String(id), createdAt: at('2026-07-14', '09:00'), actor: { displayName: 'Phạm Dung', email: 'dung@example.com' }, ...over })
+    open('/manager/audit', { '/audit-logs': { items: [log(1, { oldData: { name: 'A' }, newData: { name: 'B' }, ipAddress: '10.0.0.1' }), log(2, { actor: null })], total: 70, facets: { actions: ['ACT_1'], entityTypes: ['Room'] } }, '/audit-logs/export': file() })
+    await see('Hệ thống', 'Room #1')
+    fireEvent.click(await row('ACT_1'))
+    await see('"name": "A"', '"name": "B"', 'IP 10.0.0.1')
+    await click('Đóng')
+    await closed()
+    fireEvent.click(await row('ACT_2'))
+    await see('Trước—', 'Sau—')
+    await click('Đóng')
+    await closed()
+    await click('Trang 3')
+    await asked('/audit-logs', { page: '3', limit: '30' })
+    await fill('Tìm theo người thực hiện, hành động hoặc đối tượng…', 'dung')
+    await click('Lọc')
+    await fill('Hành động', 'ACT_1')
+    await fill('Đối tượng', 'Room')
+    await fill('Từ ngày', '2026-07-01')
+    await fill('Đến ngày', '2026-07-31')
+    const filters = { q: 'dung', action: 'ACT_1', entityType: 'Room', from: '2026-07-01', to: '2026-07-31T23:59:59' }
+    await asked('/audit-logs', { ...filters, page: '1' })
+    await click('Xuất Excel')
+    await asked('/audit-logs/export', filters)
+    await waitFor(() => expect(downloads).toEqual(['nhat-ky.xlsx']))
+    await click('Đặt lại')
+    expect((await field('Hành động')).value).toBe('')
+  })
+})
