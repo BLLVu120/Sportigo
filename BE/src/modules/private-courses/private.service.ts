@@ -543,8 +543,9 @@ export class PrivateCourseService {
     if (!Number.isInteger(dayOfWeek) || dayOfWeek < 0 || dayOfWeek > 6) {
       throw new HttpError(400, 'dayOfWeek phải nằm trong khoảng 0 đến 6.', 'INVALID_DAY_OF_WEEK')
     }
-    const startDateTime = timeOnDate(new Date('1970-01-01T00:00:00Z'), start)
-    const endDateTime = timeOnDate(new Date('1970-01-01T00:00:00Z'), end)
+    // Cột Time lưu nguyên giờ Việt Nam (như lúc đăng ký), không đổi sang UTC
+    const startDateTime = new Date(`1970-01-01T${data.startTime}:00.000Z`)
+    const endDateTime = new Date(`1970-01-01T${data.endTime}:00.000Z`)
     if (startDateTime >= endDateTime) {
       throw new HttpError(400, 'Thời gian kết thúc phải sau thời gian bắt đầu.', 'INVALID_TIME_RANGE')
     }

@@ -280,7 +280,7 @@ export class SessionService {
   }
 
   async checkMakeupConflict(classId: number, roomId: number, startsAt: Date, endsAt: Date) {
-    return this.checkMemberConflict(classId, startsAt, endsAt) ||
+    return (await this.checkMemberConflict(classId, startsAt, endsAt)) ||
       this.checkPrivateScheduleConflict(startsAt, endsAt, { roomId })
   }
 

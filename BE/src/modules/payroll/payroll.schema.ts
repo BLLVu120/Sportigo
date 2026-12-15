@@ -6,14 +6,17 @@ export const compensationSchema = z.object({
   effectiveFromMonth: monthSchema,
   effectiveToMonth: monthSchema.nullable().optional(),
 }).refine((v) => !v.effectiveToMonth || v.effectiveToMonth >= v.effectiveFromMonth, 'Tháng kết thúc không hợp lệ')
-export const recurringItemSchema = z.object({
+const recurringItemBaseSchema = z.object({
   name: z.string().trim().min(1).max(100),
   kind: z.enum(['ALLOWANCE', 'DEDUCTION']),
   amount: z.number().int().nonnegative(),
   effectiveFromMonth: monthSchema,
   effectiveToMonth: monthSchema.nullable().optional(),
   isActive: z.boolean().default(true),
-}).refine((v) => !v.effectiveToMonth || v.effectiveToMonth >= v.effectiveFromMonth, 'Tháng kết thúc không hợp lệ')
+})
+export const recurringItemSchema = recurringItemBaseSchema.refine((v) => !v.effectiveToMonth || v.effectiveToMonth >= v.effectiveFromMonth, 'Tháng kết thúc không hợp lệ')
+// note: zod 4 không cho .partial() sau .refine() và vẫn điền giá trị mặc định; khoảng tháng được service kiểm tra với dữ liệu đang lưu
+export const recurringItemUpdateSchema = recurringItemBaseSchema.extend({ isActive: z.boolean() }).partial()
 
 export function monthRange(month: string) {
   const validated = monthSchema.parse(month)

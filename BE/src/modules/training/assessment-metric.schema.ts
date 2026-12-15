@@ -14,7 +14,13 @@ const metricDefinitionBaseSchema = z.object({
 
 export const metricDefinitionSchema = metricDefinitionBaseSchema.refine((value) => value.minValue < value.maxValue, { path: ['maxValue'], message: 'Giá trị tối đa phải lớn hơn giá trị tối thiểu' })
 
-export const metricDefinitionUpdateSchema = metricDefinitionBaseSchema.partial().refine(
+// note: .partial() của zod 4 vẫn điền giá trị mặc định, nên phải khai báo lại các trường có .default()
+export const metricDefinitionUpdateSchema = metricDefinitionBaseSchema.extend({
+  direction: z.enum(['HIGHER_IS_BETTER', 'LOWER_IS_BETTER']),
+  isRequired: z.boolean(),
+  isActive: z.boolean(),
+  displayOrder: z.coerce.number().int().min(0),
+}).partial().refine(
   (value) => value.minValue === undefined || value.maxValue === undefined || value.minValue < value.maxValue,
   { path: ['maxValue'], message: 'Giá trị tối đa phải lớn hơn giá trị tối thiểu' },
 )

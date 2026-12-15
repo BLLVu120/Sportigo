@@ -2,7 +2,8 @@ import { Router, type RequestHandler } from 'express'
 import PDFDocument from 'pdfkit'
 import { resolve } from 'node:path'
 import { authenticate, authorize, getAuthUser } from '../../middleware/auth.js'
-import { compensationSchema, monthSchema, recurringItemSchema } from './payroll.schema.js'
+import { HttpError } from '../../lib/http-error.js'
+import { compensationSchema, monthSchema, recurringItemSchema, recurringItemUpdateSchema } from './payroll.schema.js'
 import * as service from './payroll.service.js'
 import { getStaffPerformance } from '../users/staff-performance.service.js'
 import { staffPerformanceQuerySchema } from '../users/staff-performance.schema.js'
@@ -11,9 +12,9 @@ import { payrollWorkbook, performanceWorkbook } from './payroll.export.js'
 export const payrollRouter = Router()
 payrollRouter.use(authenticate)
 const manager = authorize('CENTER_MANAGER')
-const staffId = (value: string) => {
+const staffId = (value: string, label = 'nhân sự') => {
   const id = Number(value)
-  if (!Number.isSafeInteger(id) || id <= 0) throw new Error('ID nhân sự không hợp lệ')
+  if (!Number.isSafeInteger(id) || id <= 0) throw new HttpError(400, `ID ${label} không hợp lệ`, 'INVALID_ID')
   return id
 }
 const param = (value: string | string[] | undefined) => typeof value === 'string' ? value : ''
@@ -40,7 +41,7 @@ payrollRouter.get('/compensations/:staffId', manager, async (req, res) => { res.
 payrollRouter.put('/compensations/:staffId', manager, async (req, res) => { res.json(await service.setCompensation(staffId(param(req.params.staffId)), compensationSchema.parse(req.body), getAuthUser(req).id)) })
 payrollRouter.get('/recurring-items/:staffId', manager, async (req, res) => { res.json(await service.listRecurringItems(staffId(param(req.params.staffId)))) })
 payrollRouter.post('/recurring-items/:staffId', manager, async (req, res) => { res.status(201).json(await service.createRecurringItem(staffId(param(req.params.staffId)), recurringItemSchema.parse(req.body), getAuthUser(req).id)) })
-payrollRouter.patch('/recurring-items/:id', manager, async (req, res) => { res.json(await service.updateRecurringItem(staffId(param(req.params.id)), recurringItemSchema.partial().parse(req.body), getAuthUser(req).id)) })
+payrollRouter.patch('/recurring-items/:id', manager, async (req, res) => { res.json(await service.updateRecurringItem(staffId(param(req.params.id), 'khoản định kỳ'), recurringItemUpdateSchema.parse(req.body), getAuthUser(req).id)) })
 payrollRouter.get('/periods', manager, async (_req, res) => { res.json(await service.listPeriods()) })
 payrollRouter.get('/periods/:month', manager, async (req, res) => { res.json(await service.getPeriod(monthSchema.parse(req.params.month))) })
 payrollRouter.post('/periods/:month/build', manager, async (req, res) => { res.json(await service.buildPeriod(monthSchema.parse(req.params.month), getAuthUser(req).id)) })
