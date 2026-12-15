@@ -46,6 +46,8 @@ export default defineConfig({
         DIRECT_URL: testDatabaseUrl,
         CORS_ORIGIN: `http://localhost:${WEB_PORT},http://127.0.0.1:${WEB_PORT}`,
         APP_URL: `http://localhost:${WEB_PORT}`,
+        // VNPay sandbox (khóa lấy từ BE/.env) trả trình duyệt về đúng BE của E2E
+        VNPAY_RETURN_URL: `http://localhost:${API_PORT}/api/payments/vnpay/return`,
         // Không gửi email thật trong E2E: trỏ webhook về địa chỉ cục bộ không tồn tại
         GMAIL_WEBHOOK_URL: 'http://127.0.0.1:9/e2e-no-email',
         GMAIL_WEBHOOK_SECRET: 'e2e-placeholder-secret-not-used-anywhere-000',
